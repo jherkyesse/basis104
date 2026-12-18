@@ -160,11 +160,6 @@ function DomChart({ text, locale }: { text: OverviewText; locale: string }) {
   );
 }
 
-/** 0 → "01": the number of a point in its list. */
-function cardIndex(index: number) {
-  return String(index + 1).padStart(2, '0');
-}
-
 function VirtualFigure({ text }: { text: OverviewText }) {
   const rows = Array.from({ length: 12 }, (_, index) => index);
   return (
@@ -213,9 +208,8 @@ function Virtualization({ text }: { text: OverviewText }) {
         className="docsCards docsCols"
         style={cardGrid(text.virtualConcepts.length)}
       >
-        {text.virtualConcepts.map(({ title, text: body }, index) => (
+        {text.virtualConcepts.map(({ title, text: body }) => (
           <div key={title} className="docsCard">
-            <span className="docsCardIndex">{cardIndex(index)}</span>
             <div className="docsCardTitle">{title}</div>
             <p className="docsText">{body}</p>
           </div>
@@ -274,9 +268,8 @@ gridRef.current?.scrollToRow(1200);`}
 function PointCards({ points }: { points: { title: string; text: string }[] }) {
   return (
     <div className="docsCards docsCols" style={cardGrid(points.length)}>
-      {points.map(({ title, text }, index) => (
+      {points.map(({ title, text }) => (
         <div key={title} className="docsCard">
-          <span className="docsCardIndex">{cardIndex(index)}</span>
           <div className="docsCardTitle">{title}</div>
           <p className="docsText">{text}</p>
         </div>
