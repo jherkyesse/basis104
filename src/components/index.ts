@@ -7,6 +7,7 @@ export { default as Checkbox } from './Checkbox';
 export { default as Container } from './Container';
 export { default as DatePicker, parseDate } from './DatePicker';
 export { default as Divider } from './Divider';
+export { default as Drawer } from './Drawer';
 export { default as Dropdown } from './Dropdown';
 export { default as Excel } from './Excel';
 export { default as Grid } from './Grid';
@@ -54,6 +55,7 @@ export type {
   DatePickerRangeProps,
 } from './DatePicker';
 export type { DividerProps } from './Divider';
+export type { DrawerProps, DrawerPlacement } from './Drawer';
 export type { Locale, LocaleMessages, LocaleProviderProps } from './locale';
 export type { DropdownProps, DropdownOption } from './Dropdown';
 export type { ExcelProps, HeaderStyle } from './Excel';

@@ -631,6 +631,33 @@ export const zhTW: Record<string, string> = {
     '固定，由 data-size 與 data-density 決定',
   'Fixed: rowHeight (30px here), or from data-size and data-density':
     '固定：rowHeight（此範例為 30px），未指定時由 data-size 與 data-density 決定',
+  Drawer: 'Drawer',
+  'Open drawer': '開啟抽屜',
+  'Request NTO_20202': '需求單 NTO_20202',
+  'A drawer keeps the page in view while you look at one record. It is a native <dialog>: Escape, the close button or a click on the backdrop closes it.':
+    '抽屜讓你查看單筆資料時仍看得到原本的頁面。它是原生的 <dialog>：按 Esc、關閉按鈕或點擊背景都會關閉。',
+  'Step {n}: checked and passed.': '步驟 {n}：已檢查並通過。',
+  'Opens from the chosen edge, full length along it.':
+    '從選擇的那一側開啟，沿著該邊佔滿整個長度。',
+  'Filters applied.': '已套用篩選。',
+  'Urgent only': '只顯示急件',
+  'A panel along one edge of the screen, for details, filters or a form beside the page. Like Modal it is a native modal <dialog>: the browser puts it in the top layer, makes the page behind it inert, keeps focus inside and closes it on Escape. It appears in place, without a slide. The header and footer stay put while the body scrolls.':
+    '沿著螢幕一側的面板，用來在頁面旁顯示詳細資料、篩選條件或表單。和 Modal 一樣是原生的 modal <dialog>：瀏覽器把它放進 top layer、讓背後的頁面變成 inert、焦點留在裡面，並在按 Esc 時關閉。它直接出現，沒有滑入動畫。內容捲動時，標題列與底部按鈕列固定不動。',
+  'Opens from the right, 400px wide. A long body scrolls on its own; the header stays.':
+    '從右側開啟，寬 400px。內容很長時只有內容區捲動，標題列固定。',
+  'placement picks the edge. size is the width for left and right, the height for top and bottom; it never exceeds the screen.':
+    'placement 選擇從哪一側開啟。size 在左右時是寬度、在上下時是高度，永遠不會超出螢幕。',
+  'Filters with actions': '附操作按鈕的篩選',
+  'Actions go in footer, which stays at the bottom. The first field of the body is focused when the drawer opens.':
+    '操作按鈕放在 footer，固定在底部。抽屜開啟時，內容的第一個欄位會取得焦點。',
+  'Whether the drawer is shown.': '是否顯示抽屜。',
+  'Heading; also labels the drawer.': '標題；同時作為抽屜的標籤。',
+  'Actions, right-aligned at the bottom of the panel.':
+    '操作按鈕，靠右固定在面板底部。',
+  'The edge it opens from.': '從哪一側開啟。',
+  'Width for left and right, height for top and bottom; never larger than the screen.':
+    '左右時為寬度、上下時為高度；不會大於螢幕。',
+  'Drawer props': 'Drawer props',
   'type="password" gets an eye button that shows and hides the text. It is a real button: reachable with Tab, announced as "Show password" / "Hide password" (in the current language) with aria-pressed. revealable={false} removes it.':
     'type="password" 會加上一個顯示／隱藏文字的眼睛按鈕。它是真正的按鈕：可用 Tab 到達，會以目前語言播報「顯示密碼」／「隱藏密碼」並帶有 aria-pressed。revealable={false} 可移除它。',
   'Shortcut hint': '快捷鍵提示',
@@ -1819,6 +1846,33 @@ export const ja: Record<string, string> = {
     '固定。data-size と data-density から決まります',
   'Fixed: rowHeight (30px here), or from data-size and data-density':
     '固定：rowHeight（この例では 30px）。指定しない場合は data-size と data-density から決まります',
+  Drawer: 'Drawer',
+  'Open drawer': 'ドロワーを開く',
+  'Request NTO_20202': '依頼 NTO_20202',
+  'A drawer keeps the page in view while you look at one record. It is a native <dialog>: Escape, the close button or a click on the backdrop closes it.':
+    'ドロワーなら、1 件のレコードを見ている間もページが見えたままです。ネイティブの <dialog> なので、Esc、閉じるボタン、背景のクリックで閉じます。',
+  'Step {n}: checked and passed.': 'ステップ {n}：確認済み、合格。',
+  'Opens from the chosen edge, full length along it.':
+    '選んだ辺から開き、その辺いっぱいに広がります。',
+  'Filters applied.': 'フィルターを適用しました。',
+  'Urgent only': '至急のみ',
+  'A panel along one edge of the screen, for details, filters or a form beside the page. Like Modal it is a native modal <dialog>: the browser puts it in the top layer, makes the page behind it inert, keeps focus inside and closes it on Escape. It appears in place, without a slide. The header and footer stay put while the body scrolls.':
+    '画面の一辺に沿ったパネルで、ページの横に詳細・フィルター・フォームを表示します。Modal と同じくネイティブのモーダル <dialog> で、ブラウザがトップレイヤーに置き、背後のページを inert にし、フォーカスを中に留め、Esc で閉じます。スライドせずにその場で表示されます。本文をスクロールしてもヘッダーとフッターは固定です。',
+  'Opens from the right, 400px wide. A long body scrolls on its own; the header stays.':
+    '右から幅 400px で開きます。長い本文はそこだけがスクロールし、ヘッダーは固定です。',
+  'placement picks the edge. size is the width for left and right, the height for top and bottom; it never exceeds the screen.':
+    'placement で辺を選びます。size は左右なら幅、上下なら高さで、画面を超えることはありません。',
+  'Filters with actions': '操作ボタン付きのフィルター',
+  'Actions go in footer, which stays at the bottom. The first field of the body is focused when the drawer opens.':
+    '操作ボタンは footer に置き、下端に固定されます。ドロワーを開くと本文の最初の入力欄にフォーカスします。',
+  'Whether the drawer is shown.': 'ドロワーを表示するかどうか。',
+  'Heading; also labels the drawer.': '見出し。ドロワーのラベルにもなります。',
+  'Actions, right-aligned at the bottom of the panel.':
+    '操作ボタン。パネルの下端に右寄せで表示します。',
+  'The edge it opens from.': '開く辺。',
+  'Width for left and right, height for top and bottom; never larger than the screen.':
+    '左右なら幅、上下なら高さ。画面より大きくなりません。',
+  'Drawer props': 'Drawer props',
   'type="password" gets an eye button that shows and hides the text. It is a real button: reachable with Tab, announced as "Show password" / "Hide password" (in the current language) with aria-pressed. revealable={false} removes it.':
     'type="password" には文字を表示・非表示にする目のボタンが付きます。本物のボタンなので Tab で届き、現在の言語で「パスワードを表示」／「パスワードを隠す」と aria-pressed 付きで読み上げられます。revealable={false} で外せます。',
   'Shortcut hint': 'ショートカットのヒント',

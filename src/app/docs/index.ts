@@ -22,6 +22,7 @@ import {
   tabBarPage,
 } from './pages/navigation';
 import {
+  drawerPage,
   messagePage,
   modalPage,
   noticePage,
@@ -57,6 +58,7 @@ export const docPages: DocPageData[] = [
   paginationPage,
   accordionPage,
   modalPage,
+  drawerPage,
   noticePage,
   messagePage,
   progressPage,

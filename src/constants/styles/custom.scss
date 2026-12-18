@@ -904,24 +904,6 @@ $GRID_ROW_HEIGHT: var(--row-height);
     font-size: var(--title-font-size);
     font-weight: 600;
   }
-  .modalClose {
-    display: inline-flex;
-    padding: var(--space-4);
-    border: 0;
-    border-radius: min(6px, var(--radius-cap));
-    background: none;
-    color: var(--font-inactive-color);
-    font-size: 1.25em;
-    cursor: pointer;
-    outline: none;
-    &:hover {
-      background: var(--tab-bg-color);
-      color: var(--font-color);
-    }
-    &:focus-visible {
-      outline: 2px solid var(--tint-color);
-    }
-  }
   .modalBody {
     padding: var(--segment-padding);
     overflow: auto;
@@ -931,6 +913,106 @@ $GRID_ROW_HEIGHT: var(--row-height);
     justify-content: flex-end;
     gap: var(--button-margin);
     padding: 0 var(--segment-padding) var(--segment-padding);
+    .button {
+      margin: 0;
+    }
+  }
+}
+
+// The close button of Modal and Drawer.
+.modalClose {
+  display: inline-flex;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: min(6px, var(--radius-cap));
+  background: none;
+  color: var(--font-inactive-color);
+  font-size: 1.25em;
+  cursor: pointer;
+  outline: none;
+  &:hover {
+    background: var(--tab-bg-color);
+    color: var(--font-color);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+  }
+}
+
+// ---- Drawer (native <dialog> along one edge) ----------------------------------------
+// The user agent centres a modal dialog with margin: auto and caps its size;
+// a drawer sits flush against its edge instead, full length along it. It
+// appears in place, without a slide.
+.drawer {
+  position: fixed;
+  margin: 0;
+  padding: 0;
+  max-width: 100vw;
+  max-height: 100dvh;
+  box-sizing: border-box;
+  border: 0 solid var(--border-color);
+  border-radius: 0;
+  background: var(--segment-color);
+  color: var(--font-color);
+  box-shadow: var(--box-shadow);
+  font-size: var(--font-size);
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+  }
+  &[data-placement='right'] {
+    inset: 0 0 0 auto;
+    height: 100dvh;
+    border-left-width: 1px;
+  }
+  &[data-placement='left'] {
+    inset: 0 auto 0 0;
+    height: 100dvh;
+    border-right-width: 1px;
+  }
+  &[data-placement='top'] {
+    inset: 0 0 auto 0;
+    width: 100vw;
+    border-bottom-width: 1px;
+  }
+  &[data-placement='bottom'] {
+    inset: auto 0 0 0;
+    width: 100vw;
+    border-top-width: 1px;
+  }
+  // Header and footer stay put; only the body scrolls.
+  .drawerContent {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .drawerHeader {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--input-padding);
+    padding: var(--segment-padding);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .drawerTitle {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--title-font-size);
+    font-weight: 600;
+  }
+  .drawerBody {
+    flex: 1;
+    min-height: 0;
+    padding: var(--segment-padding);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .drawerFooter {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: var(--button-margin);
+    padding: var(--segment-padding);
+    border-top: 1px solid var(--border-color);
     .button {
       margin: 0;
     }

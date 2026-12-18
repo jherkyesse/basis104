@@ -1,8 +1,9 @@
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
-import type { MouseEvent, ReactNode } from 'react';
+import { useId, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { IoMdClose } from 'react-icons/io';
 import classNames from 'utils/classNames';
 import { useLocale } from './locale';
+import { useModalDialog } from './useModalDialog';
 
 export interface ModalProps {
   open: boolean;
@@ -37,43 +38,13 @@ function Modal({
   const { t } = useLocale();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      // The body mounts before the dialog opens, so a field's autoFocus has no
-      // effect; focus the first field ourselves (otherwise the browser picks the
-      // first focusable element, the close button).
-      dialog
-        .querySelector<HTMLElement>(
-          '.modalBody :is(input, textarea, select):not(:disabled)',
-        )
-        ?.focus();
-    }
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
-  // Escape fires `cancel`; let the parent decide by closing through `open`.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return undefined;
-    function onCancel(e: Event) {
-      e.preventDefault();
-      onCloseRef.current();
-    }
-    dialog.addEventListener('cancel', onCancel);
-    return () => dialog.removeEventListener('cancel', onCancel);
-  }, []);
-
-  function onBackdropClick(e: MouseEvent<HTMLDialogElement>) {
-    // A click on ::backdrop targets the dialog itself; the content fills the
-    // dialog, so clicks inside land on its children.
-    if (closeOnBackdrop && e.target === e.currentTarget) onClose();
-  }
+  const onBackdropClick = useModalDialog(
+    dialogRef,
+    open,
+    onClose,
+    '.modalBody',
+    closeOnBackdrop,
+  );
 
   return (
     // The dialog handles the keyboard natively (Escape → cancel).

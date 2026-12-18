@@ -7,6 +7,7 @@ import {
 } from 'react-icons/io5';
 import {
   Button,
+  Drawer,
   Input,
   Message,
   Modal,
@@ -16,6 +17,7 @@ import {
   Switch,
   Tooltip,
 } from 'components';
+import type { DrawerPlacement } from 'components';
 import type { DocPageData } from '../types';
 import { tr } from '../localize';
 
@@ -198,6 +200,215 @@ export const modalPage: DocPageData = {
           type: 'number | string',
           default: '520',
           description: 'Dialog width; never wider than the viewport.',
+        },
+        {
+          name: 'closeOnBackdrop',
+          type: 'boolean',
+          default: 'true',
+          description: 'Close when the backdrop is clicked.',
+        },
+        {
+          name: 'className',
+          type: 'string',
+          description: 'Extra class names.',
+        },
+      ],
+    },
+  ],
+};
+
+// ---- Drawer -----------------------------------------------------------------
+
+function BasicDrawer() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button label={tr('Open drawer')} onClick={() => setOpen(true)} />
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        title={tr('Request NTO_20202')}
+      >
+        <p className="docsText">
+          {tr(
+            'A drawer keeps the page in view while you look at one record. It is a native <dialog>: Escape, the close button or a click on the backdrop closes it.',
+          )}
+        </p>
+        {Array.from({ length: 30 }, (_, index) => (
+          <p key={index} className="docsText">
+            {tr('Step {n}: checked and passed.').replace(
+              '{n}',
+              String(index + 1),
+            )}
+          </p>
+        ))}
+      </Drawer>
+    </>
+  );
+}
+
+const placements: DrawerPlacement[] = ['right', 'left', 'top', 'bottom'];
+
+function PlacementDrawer() {
+  const [placement, setPlacement] = useState<DrawerPlacement | null>(null);
+  return (
+    <div className="docsInline">
+      {placements.map((value) => (
+        <Button
+          key={value}
+          outline
+          label={value}
+          onClick={() => setPlacement(value)}
+        />
+      ))}
+      <Drawer
+        open={placement !== null}
+        onClose={() => setPlacement(null)}
+        placement={placement ?? 'right'}
+        size={placement === 'top' || placement === 'bottom' ? 240 : 320}
+        title={placement ?? ''}
+      >
+        {tr('Opens from the chosen edge, full length along it.')}
+      </Drawer>
+    </div>
+  );
+}
+
+function FilterDrawer() {
+  const [open, setOpen] = useState(false);
+  const [tech, setTech] = useState('');
+  const [urgent, setUrgent] = useState(false);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <Button outline label={tr('Filters')} onClick={() => setOpen(true)} />
+      <Drawer
+        open={open}
+        onClose={close}
+        title={tr('Filters')}
+        size={360}
+        footer={
+          <>
+            <Button
+              outline
+              label={tr('Reset')}
+              onClick={() => {
+                setTech('');
+                setUrgent(false);
+              }}
+            />
+            <Button
+              label={tr('Apply')}
+              onClick={() => {
+                close();
+                notice.success(tr('Filters applied.'));
+              }}
+            />
+          </>
+        }
+      >
+        <div className="row">
+          <Input label={tr('Tech')} value={tech} onChange={setTech} />
+        </div>
+        <Switch
+          label={tr('Urgent only')}
+          checked={urgent}
+          onChange={setUrgent}
+        />
+      </Drawer>
+    </>
+  );
+}
+
+export const drawerPage: DocPageData = {
+  id: 'drawer',
+  title: 'Drawer',
+  group: 'Feedback',
+  description:
+    'A panel along one edge of the screen, for details, filters or a form beside the page. Like Modal it is a native modal <dialog>: the browser puts it in the top layer, makes the page behind it inert, keeps focus inside and closes it on Escape. It appears in place, without a slide. The header and footer stay put while the body scrolls.',
+  importCode: "import { Drawer } from 'basis104';",
+  examples: [
+    {
+      title: 'Basic',
+      description:
+        'Opens from the right, 400px wide. A long body scrolls on its own; the header stays.',
+      code: `const [open, setOpen] = useState(false);
+<Button label="Open drawer" onClick={() => setOpen(true)} />
+<Drawer open={open} onClose={() => setOpen(false)} title="Request NTO_20202">
+  …
+</Drawer>`,
+      Demo: BasicDrawer,
+    },
+    {
+      title: 'Placement',
+      description:
+        'placement picks the edge. size is the width for left and right, the height for top and bottom; it never exceeds the screen.',
+      code: `<Drawer placement="left" size={320} … />
+<Drawer placement="bottom" size={240} … />`,
+      Demo: PlacementDrawer,
+    },
+    {
+      title: 'Filters with actions',
+      description:
+        'Actions go in footer, which stays at the bottom. The first field of the body is focused when the drawer opens.',
+      code: `<Drawer
+  open={open}
+  onClose={close}
+  title="Filters"
+  size={360}
+  footer={
+    <>
+      <Button outline label="Reset" onClick={reset} />
+      <Button label="Apply" onClick={apply} />
+    </>
+  }
+>
+  <Input label="Tech" value={tech} onChange={setTech} />
+  <Switch label="Urgent only" checked={urgent} onChange={setUrgent} />
+</Drawer>`,
+      Demo: FilterDrawer,
+    },
+  ],
+  api: [
+    {
+      title: 'Drawer props',
+      rows: [
+        {
+          name: 'open',
+          type: 'boolean',
+          required: true,
+          description: 'Whether the drawer is shown.',
+        },
+        {
+          name: 'onClose',
+          type: '() => void',
+          required: true,
+          description:
+            'Called on Escape, the close button and a backdrop click.',
+        },
+        {
+          name: 'title',
+          type: 'ReactNode',
+          description: 'Heading; also labels the drawer.',
+        },
+        { name: 'children', type: 'ReactNode', description: 'Body.' },
+        {
+          name: 'footer',
+          type: 'ReactNode',
+          description: 'Actions, right-aligned at the bottom of the panel.',
+        },
+        {
+          name: 'placement',
+          type: "'right' | 'left' | 'top' | 'bottom'",
+          default: "'right'",
+          description: 'The edge it opens from.',
+        },
+        {
+          name: 'size',
+          type: 'number | string',
+          default: '400',
+          description:
+            'Width for left and right, height for top and bottom; never larger than the screen.',
         },
         {
           name: 'closeOnBackdrop',

@@ -22,7 +22,7 @@ The docs are in English, 繁體中文 and 日本語.
 | General      | Button (with a loading state), ButtonGroup, SplitButton, Layout (Segment, Row, Container), Divider                              |
 | Form         | Input (addons, prefix/suffix, Kbd hints), Textarea, Checkbox, Radio, Switch, Dropdown, Slider, Calendar, DatePicker             |
 | Navigation   | TabBar, Menu, Breadcrumbs, Pagination, Accordion                                                                                |
-| Feedback     | Modal, Notice, Message, Progress, Shimmer, Tooltip                                                                              |
+| Feedback     | Modal, Drawer, Notice, Message, Progress, Shimmer, Tooltip                                                                      |
 | Data display | Table, Excel (an editable sheet with clipboard support), Grid (sorting, filtering, selection, pinned columns, infinite loading) |
 
 Table, Excel and Grid are built on react-virtualized and stay smooth with millions of rows. The docs include a stress test that runs in your browser.

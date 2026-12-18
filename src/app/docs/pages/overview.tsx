@@ -321,7 +321,10 @@ const nativeRows: {
   },
   {
     id: 'modal',
-    components: [{ name: 'Modal', page: 'modal' }],
+    components: [
+      { name: 'Modal', page: 'modal' },
+      { name: 'Drawer', page: 'drawer' },
+    ],
     elements: ['<dialog>', 'showModal()', 'inert'],
   },
   {
