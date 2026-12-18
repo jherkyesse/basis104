@@ -9,7 +9,8 @@ export interface VirtualInspectorProps {
   total: number;
   /** Columns per row (1 for a list). */
   columns: number;
-  rowHeight: number;
+  /** Row height in px; measured from a rendered cell when left out. */
+  rowHeight?: number;
   /** Matches one rendered cell (or option) of the component. */
   cellSelector: string;
   /** Matches the element that scrolls vertically. */
@@ -86,7 +87,15 @@ export default function VirtualInspector({
         });
         rows = keys.size;
       }
-      write('first', Math.floor(scrollTop / rowHeight).toLocaleString());
+      // Rows follow data-size and data-density unless the component fixes them.
+      const height =
+        rowHeight ??
+        (cellList[0] as HTMLElement | undefined)?.offsetHeight ??
+        0;
+      write(
+        'first',
+        (height > 0 ? Math.floor(scrollTop / height) : 0).toLocaleString(),
+      );
       write('rows', `${rows.toLocaleString()} / ${total.toLocaleString()}`);
       write('cells', cells.toLocaleString());
       write('nodes', nodes.toLocaleString());

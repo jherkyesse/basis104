@@ -9,12 +9,15 @@ interface Side {
  */
 function HeroStat({
   value,
+  unit,
   label,
   from,
   to,
 }: {
   /** The multiple, e.g. "406×". */
   value: string;
+  /** The word that says which way, right after the number: "faster". */
+  unit: string;
   /** What the multiple measures, in a sentence. */
   label: string;
   /** The usual way: the larger number. */
@@ -25,7 +28,10 @@ function HeroStat({
   return (
     <div className="docsHero">
       <div className="docsHeroFigure">
-        <span className="docsHeroValue">{value}</span>
+        <span className="docsHeroValue">
+          {value}
+          <span className="docsHeroUnit">{unit}</span>
+        </span>
         <span className="docsHeroLabel">{label}</span>
       </div>
       <dl className="docsHeroCompare">

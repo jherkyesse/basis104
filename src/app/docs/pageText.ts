@@ -627,6 +627,10 @@ export const zhTW: Record<string, string> = {
   'Server rendering': '伺服器端渲染',
   'The components run in the browser. In Next.js or another server-rendering framework, use them in client components. Grid, Table and Excel measure the page, so render them only on the client.':
     '元件在瀏覽器中執行。在 Next.js 或其他伺服器端渲染框架中，請在 client component 裡使用。Grid、Table 與 Excel 需要量測頁面，只能在用戶端渲染。',
+  'Fixed, from data-size and data-density':
+    '固定，由 data-size 與 data-density 決定',
+  'Fixed: rowHeight (30px here), or from data-size and data-density':
+    '固定：rowHeight（此範例為 30px），未指定時由 data-size 與 data-density 決定',
   'type="password" gets an eye button that shows and hides the text. It is a real button: reachable with Tab, announced as "Show password" / "Hide password" (in the current language) with aria-pressed. revealable={false} removes it.':
     'type="password" 會加上一個顯示／隱藏文字的眼睛按鈕。它是真正的按鈕：可用 Tab 到達，會以目前語言播報「顯示密碼」／「隱藏密碼」並帶有 aria-pressed。revealable={false} 可移除它。',
   'Shortcut hint': '快捷鍵提示',
@@ -1068,7 +1072,6 @@ export const zhTW: Record<string, string> = {
   'Visible rows': '可見列數',
   Focus: '焦點',
   'Rows (all columns render)': '列（所有欄位都會渲染）',
-  'Fixed: 30px (rowHeight)': '固定：30px（rowHeight）',
   '10 rows (library default)': '10 列（函式庫預設）',
   'AutoSizer, from the parent': 'AutoSizer，取自父層',
   'Widths only; rows keep their DOM': '只改寬度，列保留原本的 DOM',
@@ -1079,7 +1082,6 @@ export const zhTW: Record<string, string> = {
   'Rows that leave the window are unmounted; nothing about a row should live only in its DOM.':
     '離開視窗的列會被卸載；列的任何狀態都不應該只存在它的 DOM 裡。',
   'Rows and columns': '列與欄',
-  'Fixed: 24px': '固定：24px',
   'Canvas, 500-row sample': 'Canvas，500 列樣本',
   'useDeferredValue: typing stays fast': 'useDeferredValue：打字保持流暢',
   'TSV, Excel and Google Sheets': 'TSV、Excel 與 Google 試算表',
@@ -1813,6 +1815,10 @@ export const ja: Record<string, string> = {
   'Server rendering': 'サーバーレンダリング',
   'The components run in the browser. In Next.js or another server-rendering framework, use them in client components. Grid, Table and Excel measure the page, so render them only on the client.':
     'コンポーネントはブラウザで動作します。Next.js などのサーバーレンダリングのフレームワークでは、クライアントコンポーネントの中で使ってください。Grid・Table・Excel はページを計測するため、クライアントでのみ描画します。',
+  'Fixed, from data-size and data-density':
+    '固定。data-size と data-density から決まります',
+  'Fixed: rowHeight (30px here), or from data-size and data-density':
+    '固定：rowHeight（この例では 30px）。指定しない場合は data-size と data-density から決まります',
   'type="password" gets an eye button that shows and hides the text. It is a real button: reachable with Tab, announced as "Show password" / "Hide password" (in the current language) with aria-pressed. revealable={false} removes it.':
     'type="password" には文字を表示・非表示にする目のボタンが付きます。本物のボタンなので Tab で届き、現在の言語で「パスワードを表示」／「パスワードを隠す」と aria-pressed 付きで読み上げられます。revealable={false} で外せます。',
   'Shortcut hint': 'ショートカットのヒント',
@@ -2268,7 +2274,6 @@ export const ja: Record<string, string> = {
   'Visible rows': '表示行数',
   Focus: 'フォーカス',
   'Rows (all columns render)': '行（列はすべて描画）',
-  'Fixed: 30px (rowHeight)': '固定：30px（rowHeight）',
   '10 rows (library default)': '10 行（ライブラリの既定値）',
   'AutoSizer, from the parent': 'AutoSizer、親から',
   'Widths only; rows keep their DOM': '幅だけ。行の DOM はそのまま',
@@ -2279,7 +2284,6 @@ export const ja: Record<string, string> = {
   'Rows that leave the window are unmounted; nothing about a row should live only in its DOM.':
     '画面外に出た行はアンマウントされます。行の情報を DOM だけに持たせてはいけません。',
   'Rows and columns': '行と列',
-  'Fixed: 24px': '固定：24px',
   'Canvas, 500-row sample': 'Canvas、500 行のサンプル',
   'useDeferredValue: typing stays fast': 'useDeferredValue：入力は軽快なまま',
   'TSV, Excel and Google Sheets': 'TSV、Excel、Google スプレッドシート',

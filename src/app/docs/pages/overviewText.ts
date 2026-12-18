@@ -11,6 +11,8 @@ export interface BenchTexts {
   slower: (ratio: string) => string;
   /** The headline: how many times less work than the React-state way. */
   headline: (ratio: string) => string;
+  /** After the number, in the same colour: "faster". */
+  headlineUnit: string;
   headlineNote: string;
   note: string;
 }
@@ -29,6 +31,7 @@ export const benchTextsEn: BenchTexts = {
   },
   slower: (ratio) => `${ratio}× slower`,
   headline: (ratio) => `${ratio}×`,
+  headlineUnit: 'faster',
   headlineNote: 'less work per press than a React-state press effect',
   note: 'Time per press and release on this device, counting script, style and layout (forced by reading a size). Paint and composite run later and are not counted, so the real gap is larger: a layout change also repaints the button and its neighbours. Development builds of React are several times slower than production builds.',
 };
@@ -42,6 +45,19 @@ export type HighlightKey =
   | 'themes'
   | 'devices'
   | 'typed';
+
+export type NativeRowId =
+  | 'button'
+  | 'input'
+  | 'check'
+  | 'radio'
+  | 'slider'
+  | 'modal'
+  | 'accordion'
+  | 'popover'
+  | 'nav'
+  | 'dropdown'
+  | 'grid';
 
 export interface OverviewText {
   /** Lines of the page lead; each line after the first starts on a new line. */
@@ -69,6 +85,8 @@ export interface OverviewText {
   domChartText: string;
   /** Under the DOM chart's multiple: what it measures. */
   domHeadline: string;
+  /** After the DOM multiple: "fewer". */
+  domHeadlineUnit: string;
   domRows: { all: string; virtual: string };
   domUnit: string;
   domNote: string;
@@ -103,6 +121,12 @@ export interface OverviewText {
     what: string;
   }[];
   operationPoints: { title: string; text: string }[];
+  nativeTitle: string;
+  nativeText: string;
+  nativeHead: [string, string, string];
+  /** What each component gets from its native element, by row id. */
+  nativeNotes: Record<NativeRowId, string>;
+  nativePoints: { title: string; text: string }[];
   nameTitle: string;
   nameParagraphs: string[];
   usageTitle: string;
@@ -217,6 +241,7 @@ const en: OverviewText = {
     },
   ],
   domChartTitle: 'Cells in the DOM: 100,000 rows × 10 columns',
+  domHeadlineUnit: 'fewer',
   domHeadline:
     'fewer cells in the DOM than rendering every row, wherever you scroll',
   domChartText:
@@ -469,6 +494,49 @@ const en: OverviewText = {
       text: 'Whole rows, labels and menu items are clickable; a single slider jumps to where you click.',
     },
   ],
+  nativeTitle: 'Aligned with native accessibility',
+  nativeText:
+    'Where the browser already has an element for the job, basis104 uses it instead of rebuilding it from divs. Screen readers, keyboard focus, form submission and browser settings then work the way people already know, with no extra code in the library or in your app.',
+  nativeHead: ['Component', 'Built on', 'What it brings'],
+  nativeNotes: {
+    button:
+      'Enter and Space, focus, disabled and form submission from the browser.',
+    input:
+      'Labels, autofill and the phone keyboard for the value type; errors are announced with role="alert".',
+    check:
+      'Checked state and keyboard from the browser; Switch adds role="switch" so it is read as on or off.',
+    radio: 'The legend names the group; arrow keys move between options.',
+    slider:
+      'Arrow, Page and Home/End keys, touch and pen, and the value read aloud.',
+    modal:
+      'showModal() puts it in the top layer and makes the page behind inert; Escape closes it.',
+    accordion:
+      'Opens with Enter or Space and is read as expanded or collapsed.',
+    popover:
+      'Above every other layer without z-index; click outside or Escape closes the menus.',
+    nav: 'A navigation landmark; the current page is marked with aria-current.',
+    dropdown:
+      'No native element fits a filterable select, so ARIA: the highlighted option is read while focus stays in the field.',
+    grid: 'No native element fits a virtualized grid, so ARIA: grid roles, aria-sort on sorted columns, and the row count announced.',
+  },
+  nativePoints: [
+    {
+      title: 'Less code, fewer bugs',
+      text: 'Focus, key handling and screen-reader names come from the browser, which has handled them for years. The library keeps only what the browser does not do.',
+    },
+    {
+      title: 'Top layer, not z-index',
+      text: "Modal, Menu, Tooltip, DatePicker and Notice open in the browser's top layer, so no container, overflow or z-index can hide or clip them.",
+    },
+    {
+      title: 'ARIA only where HTML has nothing',
+      text: 'Roles and aria states are added only to what has no native element: listbox, grid, tablist, menu. A native element is never covered with a role.',
+    },
+    {
+      title: "The browser's settings win",
+      text: 'Text size, light or dark, and reduced motion follow what the person set in the browser or the system.',
+    },
+  ],
   nameTitle: 'About the name',
   nameParagraphs: [
     'basis104 takes its name from Oriana Thomson in A Certain Magical Index. Basis104 is her magic name: a magician who puts the basics first and can do a bit of everything, the one who carries the foundation.',
@@ -536,6 +604,7 @@ const zhTW: OverviewText = {
     },
     slower: (ratio) => `慢 ${ratio} 倍`,
     headline: (ratio) => `${ratio}×`,
+    headlineUnit: '更快',
     headlineNote: '每次按壓的工作量，比用 React state 做按壓效果少這麼多倍',
     note: '在這台裝置上每次按下與放開的時間，包含 script、style 與 layout（以讀取尺寸強制執行）。paint 與 composite 之後才執行，沒有計入，所以實際差距更大：改變尺寸還會重繪按鈕和周圍的元素。開發版的 React 比正式版慢好幾倍。',
   },
@@ -598,6 +667,7 @@ const zhTW: OverviewText = {
     },
   ],
   domChartTitle: 'DOM 中的儲存格數：100,000 列 × 10 欄',
+  domHeadlineUnit: '更少',
   domHeadline: 'DOM 中的儲存格比全部渲染少這麼多倍，捲到哪裡都一樣',
   domChartText:
     '高 360px、列高 30px 的表格一次顯示 12 列；上下各多渲染 10 列、左右多 2 欄，無論捲到哪裡，同一時間大約只有 32 列 × 10 欄存在。',
@@ -840,6 +910,44 @@ const zhTW: OverviewText = {
       text: '整列、標籤、選單項目都可點擊；單值 Slider 點哪裡就跳到哪裡。',
     },
   ],
+  nativeTitle: '向原生無障礙設計靠齊',
+  nativeText:
+    '瀏覽器已經有對應元素的地方，basis104 就直接使用，而不是用 div 重新打造。螢幕閱讀器、鍵盤焦點、表單送出與瀏覽器設定，都會照使用者原本熟悉的方式運作，函式庫和你的 app 都不需要額外的程式碼。',
+  nativeHead: ['元件', '基於', '帶來什麼'],
+  nativeNotes: {
+    button: 'Enter 與空白鍵、焦點、停用狀態與表單送出，都由瀏覽器處理。',
+    input:
+      '標籤、自動填入、手機依值類型顯示對應鍵盤；錯誤以 role="alert" 朗讀。',
+    check:
+      '勾選狀態與鍵盤操作由瀏覽器處理；Switch 加上 role="switch"，會被讀成開或關。',
+    radio: 'legend 為整組命名；方向鍵在選項間移動。',
+    slider: '方向鍵、Page 與 Home/End 鍵、觸控與觸控筆，數值也會被朗讀。',
+    modal: 'showModal() 把它放進 top layer，背後的頁面變成 inert；Esc 關閉。',
+    accordion: '用 Enter 或空白鍵展開，並被讀成展開或收合。',
+    popover: '不靠 z-index 就在所有圖層之上；點擊外部或按 Esc 會關閉選單。',
+    nav: '導覽地標（landmark）；目前頁面以 aria-current 標示。',
+    dropdown:
+      '可篩選的下拉選單沒有對應的原生元素，所以使用 ARIA：焦點留在輸入框，同時朗讀目前選中的選項。',
+    grid: '虛擬化表格沒有對應的原生元素，所以使用 ARIA：grid 角色、排序欄位的 aria-sort，並朗讀資料筆數。',
+  },
+  nativePoints: [
+    {
+      title: '程式更少，錯誤更少',
+      text: '焦點、按鍵處理與螢幕閱讀器的名稱都交給瀏覽器，這些它已經處理多年。函式庫只負責瀏覽器沒做的部分。',
+    },
+    {
+      title: 'top layer，而不是 z-index',
+      text: 'Modal、Menu、Tooltip、DatePicker 與 Notice 都開在瀏覽器的 top layer，任何容器、overflow 或 z-index 都不會把它們蓋住或裁掉。',
+    },
+    {
+      title: 'HTML 沒有的才用 ARIA',
+      text: '只有沒有原生元素的部分才加上角色與 aria 狀態：listbox、grid、tablist、menu。不會在原生元素上再蓋一層角色。',
+    },
+    {
+      title: '以瀏覽器設定為準',
+      text: '文字大小、亮色或暗色、減少動態效果，都依照使用者在瀏覽器或系統中的設定。',
+    },
+  ],
   nameTitle: '名稱由來',
   nameParagraphs: [
     'basis104 這個名字取自《魔法禁書目錄》中歐莉安那‧湯森（Oriana Thomson）的魔法名「Basis104」。她是一位注重基礎、卻樣樣都會的魔導師，也就是「基礎擔當者」。',
@@ -908,6 +1016,7 @@ const ja: OverviewText = {
     },
     slower: (ratio) => `${ratio} 倍遅い`,
     headline: (ratio) => `${ratio}×`,
+    headlineUnit: '高速',
     headlineNote:
       'React state による押下効果と比べた、1 回の押下あたりの処理量の少なさ',
     note: 'この端末での押下と解放 1 回あたりの時間で、script・style・layout（サイズの読み取りで強制実行）を含みます。paint と composite は後で実行されるため含まれず、実際の差はさらに大きくなります。開発版の React は本番版より数倍遅くなります。',
@@ -971,6 +1080,7 @@ const ja: OverviewText = {
     },
   ],
   domChartTitle: 'DOM 内のセル数：100,000 行 × 10 列',
+  domHeadlineUnit: '削減',
   domHeadline:
     'すべての行を描画する場合と比べた DOM 内のセルの少なさ。どこまでスクロールしても同じです',
   domChartText:
@@ -1218,6 +1328,47 @@ const ja: OverviewText = {
     {
       title: '大きな操作対象',
       text: '行全体・ラベル・メニュー項目がクリックでき、単一値のスライダーはクリックした位置に移動します。',
+    },
+  ],
+  nativeTitle: 'ネイティブのアクセシビリティに寄り添う',
+  nativeText:
+    'ブラウザに用途に合う要素があれば、basis104 は div で作り直さずにそれを使います。スクリーンリーダー、キーボードのフォーカス、フォーム送信、ブラウザの設定が、利用者の慣れたとおりに動き、ライブラリにもアプリにも追加のコードは要りません。',
+  nativeHead: ['コンポーネント', 'ベース', 'もたらすもの'],
+  nativeNotes: {
+    button:
+      'Enter と Space、フォーカス、無効状態、フォーム送信はブラウザが担当します。',
+    input:
+      'ラベル、自動入力、値の種類に合ったスマホのキーボード。エラーは role="alert" で読み上げます。',
+    check:
+      'チェック状態とキー操作はブラウザが担当。Switch は role="switch" でオン・オフとして読まれます。',
+    radio: 'legend がグループに名前を付け、矢印キーで選択肢を移動します。',
+    slider: '矢印・Page・Home/End キー、タッチとペン、値の読み上げ。',
+    modal:
+      'showModal() でトップレイヤーに置き、背後のページを inert にします。Esc で閉じます。',
+    accordion: 'Enter か Space で開き、展開・折りたたみとして読まれます。',
+    popover:
+      'z-index なしで最前面に表示。外側のクリックか Esc でメニューが閉じます。',
+    nav: 'ナビゲーションのランドマーク。現在のページは aria-current で示します。',
+    dropdown:
+      '絞り込みできるセレクトに合うネイティブ要素はないため ARIA を使用：フォーカスは入力欄のまま、選択中の項目を読み上げます。',
+    grid: '仮想化グリッドに合うネイティブ要素はないため ARIA を使用：grid ロール、並べ替えた列の aria-sort、行数の読み上げ。',
+  },
+  nativePoints: [
+    {
+      title: 'コードが少なく、バグも少ない',
+      text: 'フォーカス、キー処理、スクリーンリーダー向けの名前は、長年それを扱ってきたブラウザに任せます。ライブラリはブラウザがしないことだけを担います。',
+    },
+    {
+      title: 'z-index ではなくトップレイヤー',
+      text: 'Modal・Menu・Tooltip・DatePicker・Notice はブラウザのトップレイヤーに開くので、コンテナや overflow、z-index に隠されたり切られたりしません。',
+    },
+    {
+      title: 'HTML にないものだけ ARIA',
+      text: 'ロールと aria の状態は、ネイティブ要素のないもの（listbox・grid・tablist・menu）にだけ付けます。ネイティブ要素の上にロールを重ねることはしません。',
+    },
+    {
+      title: 'ブラウザの設定が優先',
+      text: '文字サイズ、ライト・ダーク、視差効果を減らす設定は、利用者がブラウザやシステムで選んだとおりに従います。',
     },
   ],
   nameTitle: '名前の由来',

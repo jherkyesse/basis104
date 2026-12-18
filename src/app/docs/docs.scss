@@ -190,6 +190,8 @@ $sidebar-width: 15.5em;
   line-height: 1.6;
 }
 .docsSectionTitle {
+  // A jump to a section stops below the sticky header, not under it.
+  scroll-margin-top: calc(#{$header-height} + 16px);
   margin: 40px 0 16px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border-color);
@@ -1109,6 +1111,13 @@ code {
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
+.docsHeroUnit {
+  margin-left: 0.25em;
+  font-size: 0.5em;
+  font-weight: 800;
+  letter-spacing: 0;
+  vertical-align: 0.1em;
+}
 .docsHeroLabel {
   color: var(--font-color);
   font-size: fs(15);
@@ -1171,6 +1180,14 @@ code {
 .docsKeyTable td:first-child {
   width: 180px;
   white-space: nowrap;
+}
+.docsNativeTable {
+  td:first-child {
+    width: 170px;
+  }
+  td:nth-child(2) {
+    width: 240px;
+  }
 }
 .docsKeys {
   display: flex;

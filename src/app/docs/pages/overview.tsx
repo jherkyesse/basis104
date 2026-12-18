@@ -20,7 +20,7 @@ import type { DocPageData } from '../types';
 import { BenchChart } from './pressFeedback';
 import { gridStressResults, pressBenchResults } from './benchResults';
 import { overviewText } from './overviewText';
-import type { HighlightKey, OverviewText } from './overviewText';
+import type { HighlightKey, NativeRowId, OverviewText } from './overviewText';
 
 const highlightIcons: Record<HighlightKey, ReactNode> = {
   performance: <IoSpeedometerOutline />,
@@ -48,7 +48,7 @@ const highlightLinks: Record<HighlightKey, string> = {
   virtual: '#overview-virtualization',
   reading: '#overview-reading',
   keyboard: '#overview-keyboard',
-  native: '#/button',
+  native: '#overview-native',
   themes: '#/theming',
   devices: '#overview-devices',
   typed: '#overview-typed',
@@ -118,6 +118,7 @@ function DomChart({ text, locale }: { text: OverviewText; locale: string }) {
     <div className="docsBench">
       <HeroStat
         value={`${format(Math.round(allCells / renderedCells))}×`}
+        unit={text.domHeadlineUnit}
         label={text.domHeadline}
         from={{
           name: text.domRows.all,
@@ -274,6 +275,130 @@ function PointCards({ points }: { points: { title: string; text: string }[] }) {
           <p className="docsText">{text}</p>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Each component and the native element (or ARIA pattern) it stands on. */
+const nativeRows: {
+  id: NativeRowId;
+  components: { name: string; page: string }[];
+  elements: string[];
+}[] = [
+  {
+    id: 'button',
+    components: [
+      { name: 'Button', page: 'button' },
+      { name: 'SplitButton', page: 'button' },
+    ],
+    elements: ['<button>'],
+  },
+  {
+    id: 'input',
+    components: [
+      { name: 'Input', page: 'input' },
+      { name: 'Textarea', page: 'textarea' },
+    ],
+    elements: ['<input>', '<textarea>', '<label>'],
+  },
+  {
+    id: 'check',
+    components: [
+      { name: 'Checkbox', page: 'checkbox' },
+      { name: 'Switch', page: 'switch' },
+    ],
+    elements: ['<input type="checkbox">'],
+  },
+  {
+    id: 'radio',
+    components: [{ name: 'Radio', page: 'radio' }],
+    elements: ['<fieldset>', '<legend>', '<input type="radio">'],
+  },
+  {
+    id: 'slider',
+    components: [{ name: 'Slider', page: 'slider' }],
+    elements: ['<input type="range">'],
+  },
+  {
+    id: 'modal',
+    components: [{ name: 'Modal', page: 'modal' }],
+    elements: ['<dialog>', 'showModal()', 'inert'],
+  },
+  {
+    id: 'accordion',
+    components: [{ name: 'Accordion', page: 'accordion' }],
+    elements: ['<details>', '<summary>'],
+  },
+  {
+    id: 'popover',
+    components: [
+      { name: 'Menu', page: 'menu' },
+      { name: 'Tooltip', page: 'tooltip' },
+      { name: 'DatePicker', page: 'datepicker' },
+      { name: 'Notice', page: 'notice' },
+    ],
+    elements: ['popover'],
+  },
+  {
+    id: 'nav',
+    components: [
+      { name: 'Breadcrumbs', page: 'breadcrumbs' },
+      { name: 'Pagination', page: 'pagination' },
+    ],
+    elements: ['<nav>', 'aria-current'],
+  },
+  {
+    id: 'dropdown',
+    components: [{ name: 'Dropdown', page: 'dropdown' }],
+    elements: ['role="listbox"', 'aria-activedescendant'],
+  },
+  {
+    id: 'grid',
+    components: [
+      { name: 'Grid', page: 'grid' },
+      { name: 'Excel', page: 'excel' },
+      { name: 'Calendar', page: 'calendar' },
+    ],
+    elements: ['role="grid"', 'aria-sort'],
+  },
+];
+
+function NativeMap({ text }: { text: OverviewText }) {
+  return (
+    <div className="docsTableWrap">
+      <table className="docsTable docsNativeTable">
+        <thead>
+          <tr>
+            {text.nativeHead.map((head) => (
+              <th key={head}>{head}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {nativeRows.map((row) => (
+            <tr key={row.id}>
+              <td>
+                {row.components.map((component, index) => (
+                  <Fragment key={component.name}>
+                    {index > 0 && ', '}
+                    <a href={`#/${component.page}`}>{component.name}</a>
+                  </Fragment>
+                ))}
+              </td>
+              <td>
+                <div className="docsKeys">
+                  {row.elements.map((element) => (
+                    <code key={element} className="docsType">
+                      {element}
+                    </code>
+                  ))}
+                </div>
+              </td>
+              <td>{text.nativeNotes[row.id]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -490,6 +615,13 @@ const query = useTimedValue(text, { debounce: 200 });`}
       <p className="docsText">{text.keyboardText}</p>
       <KeyboardMap text={text} />
       <PointCards points={text.operationPoints} />
+
+      <h2 id="overview-native" className="docsSectionTitle">
+        {text.nativeTitle}
+      </h2>
+      <p className="docsText">{text.nativeText}</p>
+      <NativeMap text={text} />
+      <PointCards points={text.nativePoints} />
 
       <h2 id="overview-devices" className="docsSectionTitle">
         {text.devicesTitle}

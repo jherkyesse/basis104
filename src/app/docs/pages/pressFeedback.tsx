@@ -238,6 +238,7 @@ export function BenchChart({
           value={
             ours > 0 ? texts.headline(formatRatio(results.react / ours)) : '–'
           }
+          unit={texts.headlineUnit}
           label={texts.headlineNote}
           from={{
             name: texts.names.react,

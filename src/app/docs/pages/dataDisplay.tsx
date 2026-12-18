@@ -315,7 +315,11 @@ export const tablePage: DocPageData = {
       facts={[
         { label: 'Built on', value: <code>react-virtualized Table</code> },
         { label: 'Virtualized', value: 'Rows (all columns render)' },
-        { label: 'Row height', value: 'Fixed: 30px (rowHeight)' },
+        {
+          label: 'Row height',
+          value:
+            'Fixed: rowHeight (30px here), or from data-size and data-density',
+        },
         { label: 'Overscan', value: '10 rows (library default)' },
         { label: 'Width', value: 'AutoSizer, from the parent' },
         { label: 'Resize cost', value: 'Widths only; rows keep their DOM' },
@@ -540,7 +544,6 @@ function ExcelInspector() {
     <VirtualInspector
       total={ROWS}
       columns={simulationRequestHeaderList.length}
-      rowHeight={24}
       cellSelector=".gridExcelCell"
       scrollerSelector=".gridExcelBody"
       rowKey={excelRowKey}
@@ -626,7 +629,10 @@ export const excelPage: DocPageData = {
           value: <code>Grid × 3 + ScrollSync</code>,
         },
         { label: 'Virtualized', value: 'Rows and columns' },
-        { label: 'Row height', value: 'Fixed: 24px' },
+        {
+          label: 'Row height',
+          value: 'Fixed, from data-size and data-density',
+        },
         { label: 'Column widths', value: 'Canvas, 500-row sample' },
         { label: 'Filtering', value: 'useDeferredValue: typing stays fast' },
         { label: 'Clipboard', value: 'TSV, Excel and Google Sheets' },
@@ -1381,7 +1387,11 @@ gridRef.current?.scrollToRow(150);`,
         { label: 'Built on', value: <code>react-virtualized MultiGrid</code> },
         { label: 'Virtualized', value: 'Rows and columns' },
         { label: 'Overscan', value: '10 rows, 2 columns per edge' },
-        { label: 'Row height', value: 'Fixed: 30px (rowHeight)' },
+        {
+          label: 'Row height',
+          value:
+            'Fixed: rowHeight (30px here), or from data-size and data-density',
+        },
         { label: 'Column widths', value: 'Canvas, sampled rows' },
         { label: 'Hover', value: 'One generated CSS rule' },
       ]}
