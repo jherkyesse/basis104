@@ -683,10 +683,12 @@ code {
   }
 }
 
+// Examples one above another, with the same room as form rows: never touching.
 .docsStack {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: var(--field-row-gap);
 }
 
 .docsNavTag {
@@ -1311,29 +1313,6 @@ code {
 }
 
 // A small coloured label inside a cell; the text stays dark for contrast.
-.docsTag {
-  display: inline-block;
-  padding: 0 0.5em;
-  border-radius: 999px;
-  font-size: 0.85em;
-  font-weight: 600;
-  line-height: 1.6;
-  background: color-mix(
-    in srgb,
-    var(--tag-color, var(--font-color)) 16%,
-    transparent
-  );
-  color: var(--font-color);
-  &[data-tone='red'] {
-    --tag-color: var(--red);
-  }
-  &[data-tone='yellow'] {
-    --tag-color: var(--yellow);
-  }
-  &[data-tone='green'] {
-    --tag-color: var(--green);
-  }
-}
 
 // TabBar demos: a phone frame and a sidebar layout.
 .docsPhone {

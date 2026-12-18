@@ -939,6 +939,113 @@ $GRID_ROW_HEIGHT: var(--row-height);
   }
 }
 
+// ---- Tag ------------------------------------------------------------------------
+// A short label with a border. One colour (--tag-color) drives the border, the
+// pale fill and the text; the text is mixed toward the normal text colour so
+// it stays readable in light and dark, even for yellow.
+.tag {
+  --tag-color: var(--font-color);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  max-width: 100%;
+  padding: 0 0.5em;
+  box-sizing: border-box;
+  vertical-align: middle;
+  border: 1px solid color-mix(in srgb, var(--tag-color) 50%, transparent);
+  border-radius: min(4px, var(--radius-cap));
+  background: color-mix(in srgb, var(--tag-color) 10%, transparent);
+  color: color-mix(in srgb, var(--tag-color) 72%, var(--font-color));
+  font-size: 0.85em;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  &[data-color='neutral'] {
+    border-color: var(--border-color-dark);
+    background: var(--tab-bg-color);
+    color: var(--font-color);
+  }
+  &[data-color='tint'] {
+    --tag-color: var(--tint-color);
+  }
+  @each $name in ('blue', 'red', 'orange', 'yellow', 'green', 'purple', 'pink') {
+    &[data-color='#{$name}'] {
+      --tag-color: var(--#{$name});
+    }
+  }
+  // Relative to the text around it, so data-size scales every tag too.
+  &[data-tag-size='sm'] {
+    gap: 0.3em;
+    padding: 0 0.4em;
+    font-size: 0.75em;
+    line-height: 1.5;
+  }
+  &[data-tag-size='lg'] {
+    gap: 0.4em;
+    padding: 0.1em 0.65em;
+    font-size: 1em;
+  }
+  // Pill ends; Dense caps them and Tight squares them, like every corner.
+  &[data-rounded] {
+    border-radius: min(999px, var(--radius-cap));
+  }
+  .tagIcon {
+    display: inline-flex;
+    flex: none;
+    svg {
+      width: 1em;
+      height: 1em;
+    }
+  }
+  .tagLabel {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tagCount {
+    flex: none;
+    min-width: 1.5em;
+    padding: 0 0.3em;
+    box-sizing: border-box;
+    border-radius: min(999px, var(--radius-cap));
+    background: color-mix(in srgb, var(--tag-color) 18%, transparent);
+    font-size: 0.9em;
+    line-height: 1.5;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .tagClose {
+    display: inline-flex;
+    flex: none;
+    margin-right: -0.25em;
+    padding: 0.1em;
+    border: 0;
+    border-radius: min(3px, var(--radius-cap));
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+    svg {
+      width: 1em;
+      height: 1em;
+      transform: scale(1);
+    }
+    &:hover {
+      opacity: 1;
+      background: color-mix(in srgb, var(--tag-color) 18%, transparent);
+    }
+    &:active svg {
+      transform: scale(0.85);
+    }
+    &:focus-visible {
+      opacity: 1;
+      outline: 2px solid var(--tint-color);
+      outline-offset: 0;
+    }
+  }
+}
+
 // ---- Drawer (native <dialog> along one edge) ----------------------------------------
 // The user agent centres a modal dialog with margin: auto and caps its size;
 // a drawer sits flush against its edge instead, full length along it. It

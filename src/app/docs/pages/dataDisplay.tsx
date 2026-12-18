@@ -9,6 +9,7 @@ import {
   Row,
   Switch,
   Table,
+  Tag,
   notice,
   useLocale,
 } from 'components';
@@ -19,6 +20,7 @@ import type {
   TableBorder,
   TableColumnStyle,
   TableProps,
+  TagColor,
 } from 'components';
 import type { RowData } from 'types';
 import {
@@ -32,15 +34,6 @@ import VirtualInspector, { UnderTheHood } from '../VirtualInspector';
 import { GridStressTest } from './stressTest';
 
 const ROWS = 100_000;
-
-/** A small label in a cell, coloured by meaning. */
-function Tag({ tone, children }: { tone: string; children: string }) {
-  return (
-    <span className="docsTag" data-tone={tone}>
-      {children}
-    </span>
-  );
-}
 
 // ---- Table ------------------------------------------------------------------
 
@@ -72,42 +65,36 @@ const styledHeaders = [
 ];
 
 const tableHeaderStyles: TableColumnStyle[] = [
-  { title: 'Request', fontWeight: 800, align: 'left' },
-  { title: 'Created by', background: 'var(--blue)', color: '#ffffff' },
+  { fontWeight: 800, align: 'left' },
+  { background: 'var(--blue)', color: '#ffffff' },
   {
-    title: 'Tech',
     color: 'var(--green)',
     fontWeight: 700,
     align: 'center',
   },
   {
-    title: 'From',
     background: 'var(--yellow)',
     color: '#1a1a1a',
     align: 'center',
   },
   {
-    title: 'To',
     background: 'var(--purple)',
     color: '#ffffff',
     fontStyle: 'italic',
     align: 'center',
   },
   {
-    title: 'Submitted',
     fontSize: '0.85em',
     color: 'var(--font-inactive-color)',
     textDecoration: 'underline',
   },
   {
-    title: 'Priority',
     color: 'var(--red)',
     fontWeight: 800,
     fontSize: '1.15em',
     align: 'right',
   },
   {
-    title: 'Remark',
     fontStyle: 'italic',
     background: 'var(--tab-bg-color)',
   },
@@ -172,13 +159,7 @@ function AlignBorderTable() {
         bordered={bordered}
         striped={striped}
         headerList={['requestId', 'createUser', 'tech', 'priority', 'remark']}
-        headerStyleList={[
-          { title: 'Request', align: 'left' },
-          {},
-          {},
-          { title: 'Priority', align: 'right' },
-          {},
-        ]}
+        headerStyleList={[{ align: 'left' }, {}, {}, { align: 'right' }, {}]}
       />
     </>
   );
@@ -266,14 +247,14 @@ export const tablePage: DocPageData = {
   bordered="all"
   headerList={['requestId', 'createUser', 'tech', 'fromOpeNo', 'toOpeNo', 'submitDt', 'priority', 'remark']}
   headerStyleList={[
-  { title: 'Request', fontWeight: 800, align: 'left' },
-  { title: 'Created by', background: 'var(--blue)', color: '#ffffff' },
-  { title: 'Tech', color: 'var(--green)', fontWeight: 700, align: 'center' },
-  { title: 'From', background: 'var(--yellow)', color: '#1a1a1a', align: 'center' },
-  { title: 'To', background: 'var(--purple)', color: '#ffffff', fontStyle: 'italic', align: 'center' },
-  { title: 'Submitted', fontSize: '0.85em', color: 'var(--font-inactive-color)', textDecoration: 'underline' },
-  { title: 'Priority', color: 'var(--red)', fontWeight: 800, fontSize: '1.15em', align: 'right' },
-  { title: 'Remark', fontStyle: 'italic', background: 'var(--tab-bg-color)' },
+  { fontWeight: 800, align: 'left' },
+  { background: 'var(--blue)', color: '#ffffff' },
+  { color: 'var(--green)', fontWeight: 700, align: 'center' },
+  { background: 'var(--yellow)', color: '#1a1a1a', align: 'center' },
+  { background: 'var(--purple)', color: '#ffffff', fontStyle: 'italic', align: 'center' },
+  { fontSize: '0.85em', color: 'var(--font-inactive-color)', textDecoration: 'underline' },
+  { color: 'var(--red)', fontWeight: 800, fontSize: '1.15em', align: 'right' },
+  { fontStyle: 'italic', background: 'var(--tab-bg-color)' },
 ]}
 />`,
       Demo: StyledTable,
@@ -289,7 +270,7 @@ export const tablePage: DocPageData = {
   bordered="all"          // 'none' | 'rows' | 'columns' | 'all'
   striped
   headerList={['requestId', 'createUser', 'tech', 'priority', 'remark']}
-  headerStyleList={[{ title: 'Request', align: 'left' }, {}, {}, { title: 'Priority', align: 'right' }, {}]}
+  headerStyleList={[{ align: 'left' }, {}, {}, { align: 'right' }, {}]}
 />`,
       Demo: AlignBorderTable,
     },
@@ -488,24 +469,22 @@ function ContextMenuExcel() {
 }
 
 const excelHeaderStyles: HeaderStyle[] = [
-  { title: 'Request ID', width: 130, fontWeight: 800 },
-  { title: 'Created by', background: 'var(--blue)', color: '#ffffff' },
-  { title: 'Tech', color: 'var(--green)', fontWeight: 700 },
-  { title: 'From', background: 'var(--yellow)', color: '#1a1a1a' },
+  { width: 130, fontWeight: 800 },
+  { background: 'var(--blue)', color: '#ffffff' },
+  { color: 'var(--green)', fontWeight: 700 },
+  { background: 'var(--yellow)', color: '#1a1a1a' },
   {
-    title: 'To',
     background: 'var(--purple)',
     color: '#ffffff',
     fontStyle: 'italic',
   },
-  { title: 'Submitted', fontSize: '0.85em', textDecoration: 'underline' },
+  { fontSize: '0.85em', textDecoration: 'underline' },
   {
-    title: 'Priority',
     color: 'var(--red)',
     fontWeight: 800,
     fontSize: '1.15em',
   },
-  { title: 'Remark', fontStyle: 'italic', width: 160 },
+  { fontStyle: 'italic', width: 160 },
 ];
 
 function StyledExcel() {
@@ -601,14 +580,14 @@ export const excelPage: DocPageData = {
   height={200}
   headerList={['requestId', 'createUser', 'tech', 'fromOpeNo', 'toOpeNo', 'submitDt', 'priority', 'remark']}
   headerStyleList={[
-  { title: 'Request ID', width: 130, fontWeight: 800 },
-  { title: 'Created by', background: 'var(--blue)', color: '#ffffff' },
-  { title: 'Tech', color: 'var(--green)', fontWeight: 700 },
-  { title: 'From', background: 'var(--yellow)', color: '#1a1a1a' },
-  { title: 'To', background: 'var(--purple)', color: '#ffffff', fontStyle: 'italic' },
-  { title: 'Submitted', fontSize: '0.85em', textDecoration: 'underline' },
-  { title: 'Priority', color: 'var(--red)', fontWeight: 800, fontSize: '1.15em' },
-  { title: 'Remark', fontStyle: 'italic', width: 160 },
+  { width: 130, fontWeight: 800 },
+  { background: 'var(--blue)', color: '#ffffff' },
+  { color: 'var(--green)', fontWeight: 700 },
+  { background: 'var(--yellow)', color: '#1a1a1a' },
+  { background: 'var(--purple)', color: '#ffffff', fontStyle: 'italic' },
+  { fontSize: '0.85em', textDecoration: 'underline' },
+  { color: 'var(--red)', fontWeight: 800, fontSize: '1.15em' },
+  { fontStyle: 'italic', width: 160 },
 ]}
 />`,
       Demo: StyledExcel,
@@ -791,22 +770,21 @@ export const excelPage: DocPageData = {
 // ---- Grid -------------------------------------------------------------------
 
 const gridColumns: GridColumn<SimulationRequest>[] = [
-  { key: 'requestId', title: 'Request ID', width: 120 },
-  { key: 'createUser', title: 'Created By' },
-  { key: 'submitDt', title: 'Submitted' },
-  { key: 'tech', title: 'Tech', align: 'center' },
+  { key: 'requestId', width: 120 },
+  { key: 'createUser' },
+  { key: 'submitDt' },
+  { key: 'tech', align: 'center' },
   {
     key: 'priority',
-    title: 'Priority',
     align: 'right',
     cellStyle: (value) =>
       Number(value) >= 80
         ? { color: 'var(--red)', fontWeight: 600 }
         : undefined,
   },
-  { key: 'fromOpeNo', title: 'From Ope No' },
-  { key: 'toOpeNo', title: 'To Ope No' },
-  { key: 'remark', title: 'Remark', sortable: false },
+  { key: 'fromOpeNo' },
+  { key: 'toOpeNo' },
+  { key: 'remark', sortable: false },
   ...['option2', 'option3', 'option4', 'option5', 'option6'].map((key) => ({
     key,
     title: key,
@@ -883,17 +861,14 @@ function BasicGrid() {
 const headerStyleColumns: GridColumn<SimulationRequest>[] = [
   {
     key: 'requestId',
-    title: 'Request ID',
     headerStyle: { fontWeight: 800 },
   },
   {
     key: 'createUser',
-    title: 'Created By',
     headerStyle: { background: 'var(--tab-bg-color)', fontWeight: 400 },
   },
   {
     key: 'tech',
-    title: 'Tech',
     align: 'center',
     headerStyle: {
       background: 'var(--blue)',
@@ -903,13 +878,11 @@ const headerStyleColumns: GridColumn<SimulationRequest>[] = [
   },
   {
     key: 'priority',
-    title: 'Priority',
     align: 'right',
     headerStyle: { color: 'var(--red)', fontWeight: 700 },
   },
   {
     key: 'remark',
-    title: 'Remark',
     headerStyle: {
       fontStyle: 'italic',
       color: 'var(--font-inactive-color)',
@@ -923,10 +896,9 @@ function HeaderStyleGrid() {
 }
 
 const cellColumns: GridColumn<SimulationRequest>[] = [
-  { key: 'requestId', title: 'Request ID' },
+  { key: 'requestId' },
   {
     key: 'priority',
-    title: 'Priority',
     align: 'right',
     // A light wash by value: the text keeps its normal colour and contrast.
     cellStyle: (value) => {
@@ -944,30 +916,27 @@ const cellColumns: GridColumn<SimulationRequest>[] = [
   },
   {
     key: 'status',
-    title: 'Status',
     getValue: (row) => {
       if (row.remark === 'urgent') return 'Urgent';
       return row.priority >= 50 ? 'Queued' : 'Done';
     },
     render: (value) => {
-      const tones: Record<string, string> = {
+      const tones: Record<string, TagColor> = {
         Urgent: 'red',
         Queued: 'yellow',
         Done: 'green',
       };
       return (
-        <Tag tone={tones[String(value)] ?? 'neutral'}>{String(value)}</Tag>
+        <Tag color={tones[String(value)] ?? 'neutral'}>{String(value)}</Tag>
       );
     },
   },
   {
     key: 'submitDt',
-    title: 'Submitted',
     cellStyle: { fontVariantNumeric: 'tabular-nums' },
   },
   {
     key: 'tech',
-    title: 'Tech',
     align: 'center',
     cellStyle: { fontWeight: 700 },
   },
@@ -1027,11 +996,10 @@ function SelectionGrid() {
 }
 
 const sortFilterColumns: GridColumn<SimulationRequest>[] = [
-  { key: 'requestId', title: 'Request ID' },
-  { key: 'createUser', title: 'Created By' },
+  { key: 'requestId' },
+  { key: 'createUser' },
   {
     key: 'priority',
-    title: 'Priority (try >= 80)',
     align: 'right',
     // A custom filter: ">= n", "<= n" or plain text.
     filter: (value, text) => {
@@ -1047,13 +1015,12 @@ const sortFilterColumns: GridColumn<SimulationRequest>[] = [
   },
   {
     key: 'tech',
-    title: 'Tech (custom order)',
     // A custom sort order: N28 first, then N16, N07, N05.
     compare: (a, b) =>
       ['N28', 'N16', 'N07', 'N05'].indexOf(String(a)) -
       ['N28', 'N16', 'N07', 'N05'].indexOf(String(b)),
   },
-  { key: 'remark', title: 'Remark', filterable: false, sortable: false },
+  { key: 'remark', filterable: false, sortable: false },
 ];
 
 function SortFilterGrid() {
@@ -1091,8 +1058,8 @@ function SortFilterGrid() {
 }
 
 const pinnedColumns: GridColumn<SimulationRequest>[] = [
-  { key: 'requestId', title: 'Request ID', width: 110, resizable: false },
-  { key: 'createUser', title: 'Created By', minWidth: 90, maxWidth: 160 },
+  { key: 'requestId', width: 110, resizable: false },
+  { key: 'createUser', minWidth: 90, maxWidth: 160 },
   ...simulationRequestHeaderList
     .filter((key) => key !== 'requestId' && key !== 'createUser')
     .map((key) => ({ key, title: key })),
@@ -1251,11 +1218,11 @@ export const gridPage: DocPageData = {
       description:
         'headerStyle on a column styles its header cell: background, color, fontWeight, fontStyle… Any CSS works, theme variables included.',
       code: `const columns = [
-  { key: 'requestId', title: 'Request ID', headerStyle: { fontWeight: 800 } },
-  { key: 'createUser', title: 'Created By', headerStyle: { background: 'var(--tab-bg-color)', fontWeight: 400 } },
-  { key: 'tech', title: 'Tech', align: 'center', headerStyle: { background: 'var(--blue)', color: '#ffffff', fontWeight: 700 } },
-  { key: 'priority', title: 'Priority', align: 'right', headerStyle: { color: 'var(--red)', fontWeight: 700 } },
-  { key: 'remark', title: 'Remark', headerStyle: { fontStyle: 'italic', color: 'var(--font-inactive-color)' } },
+  { key: 'requestId', headerStyle: { fontWeight: 800 } },
+  { key: 'createUser', headerStyle: { background: 'var(--tab-bg-color)', fontWeight: 400 } },
+  { key: 'tech', align: 'center', headerStyle: { background: 'var(--blue)', color: '#ffffff', fontWeight: 700 } },
+  { key: 'priority', align: 'right', headerStyle: { color: 'var(--red)', fontWeight: 700 } },
+  { key: 'remark', headerStyle: { fontStyle: 'italic', color: 'var(--font-inactive-color)' } },
 ];
 <Grid height={200} data={rows} columns={columns} />`,
       Demo: HeaderStyleGrid,
@@ -1275,7 +1242,7 @@ export const gridPage: DocPageData = {
 {
   key: 'status',
   getValue: (row) => (row.remark === 'urgent' ? 'Urgent' : row.priority >= 50 ? 'Queued' : 'Done'),
-  render: (value) => <Tag tone={tones[value]}>{value}</Tag>,
+  render: (value) => <Tag color={tones[value]}>{value}</Tag>,
 },
 { key: 'tech', align: 'center', cellStyle: { fontWeight: 700 } },`,
       Demo: CellStyleGrid,

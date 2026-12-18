@@ -9,6 +9,8 @@ export type Locale = (typeof locales)[number];
 export interface LocaleMessages {
   clear: string;
   close: string;
+  /** Label of a Tag's close button: "Remove Urgent". */
+  removeTag: (label: string) => string;
   showPassword: string;
   hidePassword: string;
   noOptions: string;
@@ -67,6 +69,7 @@ const number = (value: number, locale: string) => value.toLocaleString(locale);
 const en: LocaleMessages = {
   clear: 'Clear',
   close: 'Close',
+  removeTag: (label) => `Remove ${label}`,
   showPassword: 'Show password',
   hidePassword: 'Hide password',
   noOptions: 'No options',
@@ -123,6 +126,7 @@ const en: LocaleMessages = {
 const zhTW: LocaleMessages = {
   clear: '清除',
   close: '關閉',
+  removeTag: (label) => `移除「${label}」`,
   showPassword: '顯示密碼',
   hidePassword: '隱藏密碼',
   noOptions: '沒有選項',
@@ -179,6 +183,7 @@ const zhTW: LocaleMessages = {
 const ja: LocaleMessages = {
   clear: 'クリア',
   close: '閉じる',
+  removeTag: (label) => `「${label}」を削除`,
   showPassword: 'パスワードを表示',
   hidePassword: 'パスワードを隠す',
   noOptions: '選択肢がありません',

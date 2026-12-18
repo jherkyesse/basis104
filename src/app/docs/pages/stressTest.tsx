@@ -45,12 +45,12 @@ function createLargeRows(count: number): LargeRow[] {
 }
 
 const columns: GridColumn<LargeRow>[] = [
-  { key: 'id', title: 'ID', align: 'right' },
-  { key: 'name', title: 'Name' },
-  { key: 'status', title: 'Status' },
-  { key: 'qty', title: 'Qty', align: 'right' },
-  { key: 'price', title: 'Price', align: 'right' },
-  { key: 'date', title: 'Date' },
+  { key: 'id', align: 'right' },
+  { key: 'name' },
+  { key: 'status' },
+  { key: 'qty', align: 'right' },
+  { key: 'price', align: 'right' },
+  { key: 'date' },
 ];
 
 const SIZES = [100_000, 1_000_000, 3_000_000];

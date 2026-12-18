@@ -31,6 +31,7 @@ import {
   tooltipPage,
 } from './pages/feedback';
 import { excelPage, gridPage, tablePage } from './pages/dataDisplay';
+import { tagPage } from './pages/tag';
 
 export { docGroups } from './types';
 export type { DocPageData } from './types';
@@ -43,6 +44,7 @@ export const docPages: DocPageData[] = [
   buttonPage,
   layoutPage,
   dividerPage,
+  tagPage,
   inputPage,
   textareaPage,
   checkboxPage,

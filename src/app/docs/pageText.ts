@@ -243,7 +243,7 @@ export const zhTW: Record<string, string> = {
   'Never show.': '永不顯示。',
   'A static message in the page flow: a note, a hint or a warning that stays where it is. For messages that appear and go away, use notice. Plain markup and CSS, no state.':
     '頁面流程中的靜態訊息：留在原地的備註、提示或警告。會出現又消失的訊息請用 notice。只有標記與 CSS，沒有 state。',
-  Tag: '標籤',
+  Tag: 'Tag',
   'A short tag on the left names what the message is about; this is how the docs mark virtualized components.':
     '左側的短標籤說明訊息的主題；本文件就是用它標示虛擬化元件。',
   'info follows the theme tint; success, warning and error use the status colours.':
@@ -658,6 +658,40 @@ export const zhTW: Record<string, string> = {
   'Width for left and right, height for top and bottom; never larger than the screen.':
     '左右時為寬度、上下時為高度；不會大於螢幕。',
   'Drawer props': 'Drawer props',
+  Urgent: '急件',
+  Queued: '排隊中',
+  'No filters.': '沒有篩選條件。',
+  'The site filter cannot be removed.': '廠區篩選無法移除。',
+  'Site: Hsinchu': '廠區：新竹',
+  'Removed {name}.': '已移除 {name}。',
+  'A short label with a border: a status, a category, a filter in use. Colour, size and corners are pure CSS. A tag can show a number at its end, or a close button whose click does only what you decide.':
+    '有邊框的簡短標籤，用來表示狀態、分類或正在使用的篩選條件。顏色、尺寸與圓角都是純 CSS。標籤尾部可以顯示數字，或一個關閉按鈕，點擊後的行為完全由你決定。',
+  Colours: '顏色',
+  'The same colours as Button. One colour drives the border, the pale fill and the text; the text is mixed toward the normal text colour, so even yellow stays readable in light and dark. neutral, the default, follows the text colour.':
+    '顏色和 Button 相同。一個顏色同時決定邊框、淡色底與文字；文字會往一般文字色混合，所以即使是黃色，在亮色與暗色下都清楚好讀。預設的 neutral 跟隨文字顏色。',
+  'Sizes and corners': '尺寸與圓角',
+  'sm, md and lg are relative to the text around the tag, so data-size scales them too. rounded gives pill ends. By design, corners follow the density: Dense caps them at 1.5× the field padding, and Tight makes every corner square, so a corner never cuts into the text.':
+    'sm、md、lg 以標籤周圍的文字為基準，所以也會跟著 data-size 縮放。rounded 讓兩端變成膠囊形。系統設計：圓角會跟著密度改變，Dense（密集）時圓角上限為欄位內距的 1.5 倍，Tight（極密）時所有角都變成直角，避免圓角吃掉文字。',
+  'Icon and count': '圖示與數字',
+  'icon goes before the text; count shows a number at the end, such as how many rows a status has.':
+    'icon 放在文字前面；count 在尾部顯示數字，例如某個狀態有幾筆資料。',
+  Closable: '可關閉',
+  'onClose adds a close button at the end. The tag never hides itself: here the click removes the filter from the list. The button is named "Remove N05" for screen readers.':
+    'onClose 會在尾部加上關閉按鈕。標籤不會自己隱藏：這裡點擊後是把篩選條件從清單移除。螢幕閱讀器會把按鈕讀成「移除「N05」」。',
+  'You decide what closing does': '點擊關閉後做什麼由你決定',
+  'The click can do anything: the site filter refuses and explains why, the others are removed and a notice confirms it.':
+    '點擊後可以做任何事：廠區篩選會拒絕並說明原因，其他標籤則被移除，並跳出通知確認。',
+  'Tag props': 'Tag props',
+  'The text.': '文字。',
+  'Border, fill and text colour.': '邊框、底色與文字顏色。',
+  'Relative to the surrounding text.': '以周圍文字為基準。',
+  'An icon before the text.': '文字前面的圖示。',
+  'A number after the text.': '文字後面的數字。',
+  'Shows a close button at the end and is called on its click. The tag does nothing else on its own.':
+    '在尾部顯示關閉按鈕，點擊時呼叫。標籤本身不會做其他事。',
+  'Text for the close button\'s name when children is not plain text ("Remove …").':
+    'children 不是純文字時，關閉按鈕要讀出的名稱（「移除…」）。',
+  Done: '完成',
   'type="password" gets an eye button that shows and hides the text. It is a real button: reachable with Tab, announced as "Show password" / "Hide password" (in the current language) with aria-pressed. revealable={false} removes it.':
     'type="password" 會加上一個顯示／隱藏文字的眼睛按鈕。它是真正的按鈕：可用 Tab 到達，會以目前語言播報「顯示密碼」／「隱藏密碼」並帶有 aria-pressed。revealable={false} 可移除它。',
   'Shortcut hint': '快捷鍵提示',
@@ -1451,7 +1485,7 @@ export const ja: Record<string, string> = {
   'Never show.': '表示しません。',
   'A static message in the page flow: a note, a hint or a warning that stays where it is. For messages that appear and go away, use notice. Plain markup and CSS, no state.':
     'ページの流れの中にある静的なメッセージです。その場に留まる注記、ヒント、警告に使います。現れては消えるメッセージには notice を使ってください。マークアップと CSS だけで、state はありません。',
-  Tag: 'タグ',
+  Tag: 'Tag',
   'A short tag on the left names what the message is about; this is how the docs mark virtualized components.':
     '左側の短いタグがメッセージの内容を示します。このドキュメントでは仮想化コンポーネントの印に使っています。',
   'info follows the theme tint; success, warning and error use the status colours.':
@@ -1873,6 +1907,40 @@ export const ja: Record<string, string> = {
   'Width for left and right, height for top and bottom; never larger than the screen.':
     '左右なら幅、上下なら高さ。画面より大きくなりません。',
   'Drawer props': 'Drawer props',
+  Urgent: '至急',
+  Queued: '待機中',
+  'No filters.': 'フィルターはありません。',
+  'The site filter cannot be removed.': '拠点のフィルターは削除できません。',
+  'Site: Hsinchu': '拠点：新竹',
+  'Removed {name}.': '{name} を削除しました。',
+  'A short label with a border: a status, a category, a filter in use. Colour, size and corners are pure CSS. A tag can show a number at its end, or a close button whose click does only what you decide.':
+    '枠線付きの短いラベルで、状態・分類・使用中のフィルターを示します。色・サイズ・角はすべて CSS だけで実現。末尾に数字を表示したり、閉じるボタンを付けたりでき、クリック時の動作はすべて自分で決められます。',
+  Colours: '色',
+  'The same colours as Button. One colour drives the border, the pale fill and the text; the text is mixed toward the normal text colour, so even yellow stays readable in light and dark. neutral, the default, follows the text colour.':
+    '色は Button と同じです。1 つの色が枠線・淡い背景・文字を決めます。文字は通常の文字色に寄せて混ぜるので、黄色でもライト・ダークの両方で読みやすいままです。既定の neutral は文字色に従います。',
+  'Sizes and corners': 'サイズと角',
+  'sm, md and lg are relative to the text around the tag, so data-size scales them too. rounded gives pill ends. By design, corners follow the density: Dense caps them at 1.5× the field padding, and Tight makes every corner square, so a corner never cuts into the text.':
+    'sm・md・lg はタグの周りの文字が基準なので、data-size にも合わせて拡大縮小します。rounded で両端がピル形になります。設計上、角は密度に従います：Dense（高密度）では入力欄の余白の 1.5 倍までに抑え、Tight（最密）ではすべての角を直角にし、角が文字に食い込まないようにします。',
+  'Icon and count': 'アイコンと数字',
+  'icon goes before the text; count shows a number at the end, such as how many rows a status has.':
+    'icon は文字の前に、count は末尾に数字を表示します。たとえばその状態の行数などです。',
+  Closable: '閉じられるタグ',
+  'onClose adds a close button at the end. The tag never hides itself: here the click removes the filter from the list. The button is named "Remove N05" for screen readers.':
+    'onClose で末尾に閉じるボタンが付きます。タグが自分で消えることはなく、ここではクリックでフィルターを一覧から外します。スクリーンリーダーではボタンが「「N05」を削除」と読まれます。',
+  'You decide what closing does': '閉じたときの動作は自分で決める',
+  'The click can do anything: the site filter refuses and explains why, the others are removed and a notice confirms it.':
+    'クリックで何でもできます：拠点のフィルターは理由を示して拒否し、ほかのタグは削除して通知で知らせます。',
+  'Tag props': 'Tag props',
+  'The text.': 'テキスト。',
+  'Border, fill and text colour.': '枠線・背景・文字の色。',
+  'Relative to the surrounding text.': '周りの文字が基準。',
+  'An icon before the text.': '文字の前のアイコン。',
+  'A number after the text.': '文字の後の数字。',
+  'Shows a close button at the end and is called on its click. The tag does nothing else on its own.':
+    '末尾に閉じるボタンを表示し、そのクリックで呼ばれます。タグ自身はほかに何もしません。',
+  'Text for the close button\'s name when children is not plain text ("Remove …").':
+    'children がただの文字でないときの、閉じるボタンの名前（「…を削除」）。',
+  Done: '完了',
   'type="password" gets an eye button that shows and hides the text. It is a real button: reachable with Tab, announced as "Show password" / "Hide password" (in the current language) with aria-pressed. revealable={false} removes it.':
     'type="password" には文字を表示・非表示にする目のボタンが付きます。本物のボタンなので Tab で届き、現在の言語で「パスワードを表示」／「パスワードを隠す」と aria-pressed 付きで読み上げられます。revealable={false} で外せます。',
   'Shortcut hint': 'ショートカットのヒント',

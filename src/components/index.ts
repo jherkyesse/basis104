@@ -30,6 +30,7 @@ export { default as SplitButton } from './SplitButton';
 export { default as Switch } from './Switch';
 export { default as TabBar } from './TabBar';
 export { default as Table } from './Table';
+export { default as Tag } from './Tag';
 export { default as Textarea } from './Textarea';
 export { default as Title } from './Title';
 export { default as Tooltip } from './Tooltip';
@@ -83,6 +84,7 @@ export type { SplitButtonProps } from './SplitButton';
 export type { SwitchProps } from './Switch';
 export type { TabBarProps, TabBarVariant, TabItem } from './TabBar';
 export type { TableProps, TableBorder, TableColumnStyle } from './Table';
+export type { TagProps, TagColor, TagSize } from './Tag';
 export type { TextareaProps } from './Textarea';
 export type { TooltipProps, TooltipTrigger } from './Tooltip';
 
