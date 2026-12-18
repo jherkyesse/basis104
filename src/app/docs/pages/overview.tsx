@@ -157,6 +157,9 @@ function DomChart({ text, locale }: { text: OverviewText; locale: string }) {
         ))}
       </div>
       <p className="docsHint">{text.domNote}</p>
+      <a className="docsHint" href="#/grid">
+        {text.stressRunYourself}
+      </a>
     </div>
   );
 }
@@ -570,10 +573,6 @@ function Overview() {
           </tbody>
         </table>
       </div>
-      <p className="docsHint">{text.stressSource(gridStressResults.date)}</p>
-      <a className="docsHint" href="#/grid">
-        {text.stressRunYourself}
-      </a>
 
       <h3 id="overview-timing" className="docsExampleTitle">
         {text.timingTitle}

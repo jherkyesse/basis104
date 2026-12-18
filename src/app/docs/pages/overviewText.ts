@@ -74,7 +74,6 @@ export interface OverviewText {
   stressTitle: string;
   stressText: string;
   stressHeaders: [string, string, string, string, string];
-  stressSource: (date: string) => string;
   stressRunYourself: string;
   timingTitle: string;
   timingText: string;
@@ -195,8 +194,6 @@ const en: OverviewText = {
     'Scroll',
     'Cells in the DOM',
   ],
-  stressSource: (date) =>
-    `Chrome, Windows 10, production build, measured on ${date}. Nothing here runs on your device.`,
   stressRunYourself: 'Run the stress test on your own device (Grid page) →',
   timingTitle: 'Filtering millions of rows: debounce and throttle',
   timingText:
@@ -621,8 +618,6 @@ const zhTW: OverviewText = {
     '捲動',
     'DOM 中的儲存格',
   ],
-  stressSource: (date) =>
-    `Chrome、Windows 10、正式版建置，測於 ${date}。閱讀這一頁不會在你的裝置上執行任何測試。`,
   stressRunYourself: '在你自己的裝置上執行壓力測試（Grid 頁）→',
   timingTitle: '篩選數百萬筆資料：防抖（debounce）與節流（throttle）',
   timingText:
@@ -1034,8 +1029,6 @@ const ja: OverviewText = {
     'スクロール',
     'DOM 内のセル',
   ],
-  stressSource: (date) =>
-    `Chrome、Windows 10、本番ビルド、${date} に計測。このページを読んでもお使いの端末では何も実行されません。`,
   stressRunYourself: 'お使いの端末で負荷テストを実行する（Grid ページ）→',
   timingTitle: '数百万行のフィルター：デバウンスとスロットル',
   timingText:
