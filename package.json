@@ -1,6 +1,6 @@
 {
   "name": "basis104",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A basic but complete React UI library for data-heavy screens: virtualized Grid, Table and Excel, form controls, themes, sizes and densities in CSS.",
   "keywords": [
     "react",
