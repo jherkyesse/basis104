@@ -47,7 +47,9 @@
     padding: var(--container-padding);
 }
 .segment {
-    border-radius: 8px;
+    // Flat card: a hairline border on a tinted page, no drop shadow.
+    border: 1px solid var(--border-color);
+    border-radius: min(var(--radius, 8px), var(--radius-cap));
     box-sizing: border-box;
     width: 100%;
     background: var(--segment-color);
@@ -55,19 +57,29 @@
     margin-top: var(--segment-margin);
 }
 .hr {
-    margin-left: calc(-1 * var(--segment-padding));
-    padding: var(--segment-padding) 0;
-}
-hr {
-    margin: 0;
-    border-color: var(--hr-color);
+    // Bleeds through the segment padding so the line meets both edges.
+    margin: var(--segment-padding) calc(-1 * var(--segment-padding));
+    border: 0;
+    border-top: 1px solid var(--hr-color);
 }
 .row {
     flex-wrap: nowrap;
     flex: 1;
     display: flex;
-    & button {
-        margin-bottom: var(--segment-padding);
+    align-items: flex-end;
+    gap: var(--field-gap);
+    margin-bottom: var(--field-row-gap);
+    &:last-child {
+        margin-bottom: 0;
+    }
+    // Only the row's own buttons; buttons inside inputs (clear, open) keep their place.
+    // Beside labelled fields a button lines up with the boxes, not the labels.
+    & > .button {
+        align-self: flex-end;
+        margin-right: 0;
+    }
+    & > .inputContainer {
+        margin: 0;
     }
 }
 
@@ -75,44 +87,58 @@ hr {
     display: inline-flex;
     flex-direction: column;
     flex: 1;
-    margin-right: var(--button-margin);
-    &[sm="12"] {
+    margin-right: 0;
+    &[data-sm="12"] {
         width: 100%;
     }
-    &[sm="11"] {
+    &[data-sm="11"] {
         flex: 11;
     }
-    &[sm="10"] {
+    &[data-sm="10"] {
         flex: 10;
     }
-    &[sm="9"] {
+    &[data-sm="9"] {
         flex: 9;
     }
-    &[sm="8"] {
+    &[data-sm="8"] {
         flex: 8;
     }
-    &[sm="7"] {
+    &[data-sm="7"] {
         flex: 7;
     }
-    &[sm="6"] {
-        flex: 0.5;
+    &[data-sm="6"] {
+        flex: 6;
     }
-    &[sm="5"] {
+    &[data-sm="5"] {
         flex: 5;
     }
-    &[sm="4"] {
+    &[data-sm="4"] {
         flex: 4;
     }
-    &[sm="3"] {
+    &[data-sm="3"] {
         flex: 3;
     }
-    &[sm="2"] {
+    &[data-sm="2"] {
         flex: 2;
     }
-    &[sm="1"] {
+    &[data-sm="1"] {
         flex: 1;
     }
-    &:not(:nth-child-last(1)) {
+    &:last-child {
         margin-right: 0;
+    }
+}
+// Phones: the columns of a row stack, one field per line at the full width,
+// like grid columns on a small screen. A field with addons (https:// … .com,
+// a Search button) never shares a line it cannot fit.
+@media (max-width: 600px) {
+    .row {
+        flex-wrap: wrap;
+        row-gap: var(--field-row-gap);
+        & > .inputContainer {
+            flex: 1 1 100%;
+            width: 100%;
+            min-width: 0;
+        }
     }
 }

@@ -1,176 +1,109 @@
-@import 'constants/styles/colors.scss';
+@use 'sass:map';
+@use 'constants/styles/colors.scss' as *;
 
-$OPACITY: 0.47;
-
-body {
-    --opacity: #{$OPACITY};
-    min-width: 100%;
-    min-height: 100vh;
-    --tint-color: #{$TINTCOLOR};
-    --tint-color-light: #{$TINTCOLOR_LIGHT};
-    --red: #{$RED};
-    --orange: #{$ORANGE};
-    --yellow: #{$YELLOW};
-    --green: #{$GREEN};
-    --blue: #{$BLUE};
-    --purple: #{$PURPLE};
-    --pink: #{$PINK};
-    --bg-color: #{$BG_COLOR};
-    --tab-bg-color: #{$TAB_BG_COLOR};
-    --border-color-light: #{$BORDER_COLOR_LIGHT};
-    --border-color: #{$BORDER_COLOR};
-    --border-color-dark: #{$BORDER_COLOR_DARK};
-    --border-color-darker: #{$BORDER_COLOR_DARKER};
-    --font-color: #{$FONT_COLOR};
-    --button-font-color: #{$BUTTON_FONT_COLOR};
-    --button-outline-bg-color: #{$BUTTON_OUTLINE_BG_COLOR};
-    --button-outline-border-color: #{$BUTTON_OUTLINE_BORDER_COLOR};
-    --font-inactive-color: #{$FONT_INACTIVE_COLOR};
-    --box-shadow: #{$BOX_SHADOW};
-    --segment-color: #{$SEGMENT_COLOR};
-    --hr-color: #{$HR_COLOR};
-    --white: #{$WHITE};
-    --red-light: #{$RED_LIGHT};
-    --backdrop-color: #{$BACKDROP_COLOR};
-
-    background: var(--bg-color);
-    color: var(--font-color);
-    &.dark-theme {
-        min-width: 100%;
-        min-height: 100vh;
-        --tint-color: #{$TINTCOLOR_DARK};
-        --tint-color-light: #{$TINTCOLOR_LIGHT_DARK};
-        --red: #{$RED};
-        --bg-color: #{$BG_COLOR_DARK};
-        --border-color-light: #{$BORDER_COLOR_LIGHT};
-        --border-color: #{$BORDER_COLOR_DARK};
-        --border-color-dark: #{$BORDER_COLOR};
-        --border-color-darker: #{$BORDER_COLOR_DARKER};
-        --font-color: #{$FONT_COLOR_DARK};
-        --button-font-color: #{$BUTTON_FONT_COLOR_DARK};
-        --button-outline-bg-color: #{$BUTTON_OUTLINE_BG_COLOR_DARK};
-        --button-outline-border-color: #{$BUTTON_OUTLINE_BORDER_COLOR_DARK};
-        --font-inactive-color: #{$FONT_INACTIVE_COLOR_DARK};
-        --tab-bg-color: #{$TAB_BG_COLOR_DARK};
-        --box-shadow: #{$BOX_SHADOW_DARK};
-        --segment-color: #{$SEGMENT_COLOR_DARK};
-        --hr-color: #{$HR_COLOR_DARK};
-        --white: #{$BLACK};
-        --red-light: #{$RED_DARK};
-        --backdrop-color: #{$BACKDROP_COLOR_DARK};
-    
-        background: var(--bg-color);
-        color: var(--font-color);
-    }
-    .boxShadow {
-        box-shadow: var(--box-shadow);
-    }
+// light-dark(a, b): the browser uses a when the element's color-scheme is
+// light and b when it is dark. Custom properties keep the function as written,
+// so a region with another data-scheme picks its own half.
+@function ld($light, $dark) {
+  @return light-dark(#{$light}, #{$dark});
 }
 
-button {
-    border: 1px solid var(--tint-color);
-    background: var(--tint-color);
-    outline: none;
-    // &.red {
-    //     background: $RED;
-    //     outline-color: $RED;
-    //     &:hover {
-    //         background: $RED_DARK;
-    //     }
-    // }
-    // &.orange {
-    //     background: $ORANGE;
-    //     outline-color: $ORANGE;
-    //     &:hover {
-    //         background: $ORANGE_DARK;
-    //     }
-    // }
-    // &.yellow {
-    //     background: $YELLOW;
-    //     outline-color: $YELLOW;
-    //     &:hover {
-    //         background: $YELLOW_DARK;
-    //     }
-    // }
-    // &.green {
-    //     background: $GREEN;
-    //     outline-color: $GREEN;
-    //     &:hover {
-    //         background: $GREEN_DARK;
-    //     }
-    // }
-    // &.blue {
-    //     background: $BLUE;
-    //     outline-color: $BLUE;
-    //     &:hover {
-    //         background: $BLUE_DARK;
-    //     }
-    // }
-    // &.tint {
-    //     background: $TINT;
-    //     outline-color: $TINT;
-    //     &:hover {
-    //         background: $TINT_DARK;
-    //     }
-    // }
-    &[data-outline="true"] {
-        background: transparent;
-        // &.red {
-        //     border-color: $RED;
-        //     &::after {
-        //         color: $RED;
-        //     }
-        //     &:hover {
-        //         background: $RED_LIGHT;
-        //     }
-        // }
-        // &.orange {
-        //     border-color: $ORANGE;
-        //     &::after {
-        //         color: $ORANGE;
-        //     }
-        //     &:hover {
-        //         background: $ORANGE_LIGHT;
-        //     }
-        // }
-        // &.yellow {
-        //     border-color: $YELLOW;
-        //     &::after {
-        //         color: $YELLOW;
-        //     }
-        //     &:hover {
-        //         background: $YELLOW_LIGHT;
-        //     }
-        // }
-        // &.green {
-        //     border-color: $GREEN;
-        //     &::after {
-        //         color: $GREEN;
-        //     }
-        //     &:hover {
-        //         background: $GREEN_LIGHT;
-        //     }
-        // }
-        // &.blue {
-        //     border-color: $BLUE;
-        //     &::after {
-        //         color: $BLUE;
-        //     }
-        //     &:hover {
-        //         background: $BLUE_LIGHT;
-        //     }
-        // }
-        // &.tint {
-        //     border-color: $TINT;
-        //     &::after {
-        //         color: $TINT;
-        //     }
-        //     &:hover {
-        //         background: $TINT_LIGHT;
-        //     }
-        // }
-    }
-    &[disabled] {
-        pointer-events: none;
-    }
+@function opt($half, $key, $default) {
+  @return map.get($half, $key) or $default;
+}
+
+// A colour a theme may set per half. When neither half sets it, the default is
+// written with var(), so it follows the base variables: override --tint-color
+// or --segment-color on a themed element and these colours follow.
+@function themed($light, $dark, $key, $default-light, $default-dark) {
+  @if map.has-key($light, $key) or map.has-key($dark, $key) {
+    @return ld(opt($light, $key, $default-light), opt($dark, $key, $default-dark));
+  }
+  @if $default-light == $default-dark {
+    @return $default-light;
+  }
+  @return ld($default-light, $default-dark);
+}
+
+@function wash($percent) {
+  @return color-mix(in srgb, var(--tint-color) $percent, var(--segment-color));
+}
+
+@mixin theme-variables($theme) {
+  $light: map.get($theme, light);
+  $dark: map.get($theme, dark);
+  $lb: map.get($light, base);
+  $db: map.get($dark, base);
+  $lt: map.get($light, tint);
+  $dt: map.get($dark, tint);
+
+  --tint-color: #{ld($lt, $dt)};
+  // Text on tint fills, and the default (tint) button's colours.
+  --on-tint: #{ld(opt($light, on-tint, #ffffff), opt($dark, on-tint, #ffffff))};
+  --button-fill: #{themed($light, $dark, button, var(--tint-color), var(--tint-color))};
+  --button-fill-text: #{themed($light, $dark, button-text, var(--on-tint), var(--on-tint))};
+  --button-outline: #{themed($light, $dark, button-line, var(--tint-color), var(--tint-color))};
+  --button-outline-border: #{themed($light, $dark, button-line-border, var(--button-outline), var(--button-outline))};
+  --button-hover-mix: #{ld(opt($light, hover-mix, #ffffff), opt($dark, hover-mix, #ffffff))};
+
+  --bg-color: #{ld(map.get($lb, bg), map.get($db, bg))};
+  --segment-color: #{ld(map.get($lb, surface), map.get($db, surface))};
+  --tab-bg-color: #{ld(map.get($lb, surface-muted), map.get($db, surface-muted))};
+  --border-color: #{ld(map.get($lb, border), map.get($db, border))};
+  --border-color-dark: #{ld(map.get($lb, border-strong), map.get($db, border-strong))};
+  --border-color-darker: var(--border-color-dark);
+  --hr-color: var(--border-color);
+  --font-color: #{ld(map.get($lb, text), map.get($db, text))};
+  --font-inactive-color: #{ld(map.get($lb, text-muted), map.get($db, text-muted))};
+  --box-shadow: 0 4px 16px #{ld(map.get($lb, shadow), map.get($db, shadow))},
+    0 1px 3px #{ld(map.get($lb, shadow-soft), map.get($db, shadow-soft))};
+  // Derived colours are declared with the theme: a custom property resolves
+  // its var() references where it is declared.
+  // A softer tint for hover fills and focus rings.
+  --tint-color-light: color-mix(in srgb, var(--tint-color) 70%, var(--segment-color));
+  // List options (Dropdown): light fills that keep the text readable. Themes
+  // can set option-hover / option-active; by default they are tint washes.
+  --option-hover: #{themed($light, $dark, option-hover, wash(8%), wash(12%))};
+  --option-active: #{themed($light, $dark, option-active, wash(16%), wash(24%))};
+  // Selected cells (Excel): a pale wash that stays lighter than grid lines.
+  --cell-selection: #{themed($light, $dark, cell-selection, wash(7%), wash(16%))};
+  // Background for "active" cells (row numbers of the active row).
+  --red-light: color-mix(in srgb, var(--red) 12%, var(--segment-color));
+}
+
+// Status colours do not depend on the theme.
+@mixin shared-variables {
+  @each $name, $value in $status-light {
+    --#{$name}: #{ld($value, map.get($status-dark, $name))};
+  }
+  --backdrop-color: rgba(0, 0, 0, 0.45);
+}
+
+body {
+  --opacity: 0.5;
+  min-width: 100%;
+  min-height: 100vh;
+  background: var(--bg-color);
+  color: var(--font-color);
+  color-scheme: light;
+  @include shared-variables;
+  @include theme-variables(map.get($themes, 'basic'));
+}
+
+// Any element can carry data-theme and data-scheme, so a region of the page
+// can use another theme or scheme (on body they apply to the whole page).
+@each $name, $theme in $themes {
+  [data-theme='#{$name}'] {
+    @include theme-variables($theme);
+  }
+}
+[data-scheme='light'] {
+  color-scheme: light;
+}
+[data-scheme='dark'] {
+  color-scheme: dark;
+}
+// Follows the operating system setting.
+[data-scheme='auto'] {
+  color-scheme: light dark;
 }

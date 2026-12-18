@@ -1,9 +1,14 @@
 body {
     margin: 0px;
     padding: 0px;
-    * {
-        font-family: "Microsoft JhengHei";
-    }
+    font-family: "Microsoft JhengHei", system-ui, sans-serif;
+}
+// Form controls do not inherit fonts by default; one rule instead of `body *`.
+button,
+input,
+textarea,
+select {
+    font: inherit;
 }
 
 [hidden] {
@@ -110,93 +115,136 @@ body {
 .fontWeightBold { font-weight: bold; }
 .borderBox { box-sizing: border-box; }
 
-hr {
-    border-top: 0px solid transparent;
-}
 
-button {
+// ---- Button ----------------------------------------------------------------
+// One colour variable per variant; filled and outline styles both read it.
+.button {
+    // Filled: background / text. Outline: text / border. The default comes
+    // from the theme; colour variants set all four.
+    --button-color: var(--button-fill);
+    --button-ink: var(--button-fill-text);
+    --button-line: var(--button-outline);
+    --button-line-border: var(--button-outline-border);
     display: inline-flex;
-    align-self: flex-end;
+    align-items: center;
+    justify-content: center;
     padding: var(--button-padding);
-    font-size: var(--font-size);
-    cursor: pointer;
-    color: transparent;
     margin-right: var(--button-margin);
-    border-radius: 0.2rem;
-    // &:focus {
-    //     box-shadow: 0 0 3pt 2pt #ececec;
-    // }
-    &[disabled] {
-        cursor: default;
-        opacity: 0.47;
-    }
-    &:nth-last-child(1) {
+    border: 1px solid var(--button-color);
+    border-radius: min(var(--radius, 6px), var(--radius-cap));
+    background: var(--button-color);
+    color: var(--button-ink);
+    font-size: var(--font-size);
+    line-height: 1.2;
+    cursor: pointer;
+    outline: none;
+    &:last-child {
         margin-right: 0;
     }
-    &::after {
-        content: attr(data-label);
-        position: absolute;
-        // color: var(--font-color);
-        color: white;
+    &:hover {
+        background: color-mix(in srgb, var(--button-color) 88%, var(--button-hover-mix));
     }
-    &.red {
-        border-color: var(--red);
-        background: var(--red);
+    &:focus-visible {
+        outline: 2px solid var(--tint-color);
+        outline-offset: 2px;
     }
-    &.pink {
-        border-color: var(--pink);
-        background: var(--pink);
+    &[disabled] {
+        cursor: default;
+        opacity: var(--opacity);
+        pointer-events: none;
     }
-    &.yellow {
-        border-color: var(--yellow);
-        background: var(--yellow);
-    }
-    &.blue {
-        border-color: var(--blue);
-        background: var(--blue);
-    }
-    &.purple {
-        border-color: var(--purple);
-        background: var(--purple);
-    }
-    &[data-outline="true"] {
-        background: var(--button-outline-bg-color);
-        &::after {
-            color: var(--red);
+    &[data-outline='true'] {
+        border-color: var(--button-line-border);
+        background: transparent;
+        color: var(--button-line);
+        &:hover {
+            background: color-mix(in srgb, var(--button-line) 10%, transparent);
         }
-        &.red {
-            &::after {
-                color: var(--red);
-            }
-        }
-        &.pink {
-            &::after {
-                color: var(--pink);
-            }
-        }
-        &.yellow {
-            &::after {
-                color: var(--yellow);
-            }
-        }
-        &.blue {
-            &::after {
-                color: var(--blue);
-            }
-        }
-        &.purple {
-            &::after {
-                color: var(--purple);
-            }
-        }
-        // &::after {
-            // color: var(--button-font-color);
-        // }
     }
-    &:active {
-        &::after {
-            transform: scale(0.9);
+    // tint is the theme default above.
+    @each $name in ('blue', 'red', 'orange', 'yellow', 'green', 'purple', 'pink') {
+        &.#{$name} {
+            --button-color: var(--#{$name});
+            --button-ink: #ffffff;
+            --button-line: var(--#{$name});
+            --button-line-border: var(--#{$name});
+        }
+    }
+
+    // Press feedback: scale the content with a transform. It never re-renders
+    // React, never changes the box size, and there is no transition to run.
+    // The content keeps scale(1) at rest: going from no transform to a
+    // transform creates a new containing block and forces layout, while
+    // changing a transform's value does not (about 20x cheaper per press).
+    .buttonContent {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+        // At least one line of text tall, so an icon-only button is exactly as
+        // tall as a text button of the same size.
+        min-height: 1lh;
+        transform: scale(1);
+    }
+    &:active .buttonContent {
+        transform: scale(0.92);
+    }
+
+    // Busy: the label and the busy content share one grid cell, so the
+    // button is as wide as the wider of the two and switching between them
+    // changes only visibility, never the size.
+    &[data-busy] {
+        display: inline-grid;
+        place-items: center;
+        > .buttonContent,
+        > .buttonBusy {
+            grid-area: 1 / 1;
+        }
+    }
+    > .buttonBusy {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4em;
+        min-height: 1lh;
+        visibility: hidden;
+    }
+    // Acts disabled (it keeps focus, so keyboard users stay in place).
+    &[data-busy='true'] {
+        cursor: progress;
+        opacity: var(--opacity);
+        > .buttonContent {
+            visibility: hidden;
+        }
+        > .buttonBusy {
+            visibility: visible;
+        }
+        &:hover {
+            background: var(--button-color);
+        }
+        &[data-outline='true']:hover {
+            background: transparent;
+        }
+        &:active .buttonContent {
+            transform: scale(1);
         }
     }
 }
 
+// A ring that turns with transform only: composited, no layout or paint.
+.buttonSpinner {
+    flex: none;
+    box-sizing: border-box;
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: button-spin 0.75s linear infinite;
+    @media (prefers-reduced-motion: reduce) {
+        animation-duration: 2s;
+    }
+}
+@keyframes button-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

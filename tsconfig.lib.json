@@ -1,0 +1,13 @@
+{
+  // Builds the npm package (lib/): the components, their utils and types,
+  // as ES modules with type declarations. The docs site (src/app) is left out.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "outDir": "lib",
+    "rootDir": "src",
+    "sourceMap": false
+  },
+  "include": ["src/components", "src/utils", "src/types", "src/global.d.ts"]
+}

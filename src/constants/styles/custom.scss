@@ -1,4 +1,5 @@
-$GRID_ROW_HEIGHT: 24px;
+// Excel rows follow data-size and data-density (see size.scss).
+$GRID_ROW_HEIGHT: var(--row-height);
 
 .title {
   display: flex;
@@ -26,159 +27,265 @@ $GRID_ROW_HEIGHT: 24px;
   .inputErrorMessage {
     position: absolute;
     top: 100%;
-    margin: var(--input-padding) 0 0;
+    left: 0;
     z-index: 3;
-    &::before {
-      content: '';
-      position: absolute;
-      border-width: 1px 0 0 1px;
-      border-style: solid;
-      border-color: var(--red);
-      transform: translateX(-50%) translateY(-50%) rotate(45deg);
-      top: 0;
-      left: 10%;
-      width: 0.6666em;
-      height: 0.6666em;
-      background: var(--red);
-      margin: var(--input-padding) 0 0 0;
-    }
-    &::after {
-      content: attr(data-label);
-      padding: var(--input-padding);
-      border: 1px solid var(--red);
-      box-shadow: var(--box-shadow);
-      border-radius: 4px;
-      color: white;
-      background: var(--red);
-      display: inline-block;
-      white-space: pre-wrap;
-      margin: var(--input-padding) 0 0;
-    }
+    margin-top: 4px;
+    padding: calc(var(--input-padding) / 2) var(--input-padding);
+    border-radius: min(4px, var(--radius-cap));
+    background: var(--red);
+    color: #ffffff;
+    box-shadow: var(--box-shadow);
+    white-space: pre-wrap;
   }
-  .input {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: nowrap;
-    border: 1px solid var(--border-color);
-    border-radius: 0.2rem;
-    &:hover {
-      border: 1px solid var(--border-color-dark);
-    }
-    &.focus {
-      border: 1px solid transparent;
-      &::before {
-        content: '';
-        position: absolute;
-        top: -1px;
-        bottom: -1px;
-        left: -1px;
-        right: -1px;
-        border: 2px solid var(--tint-color);
-        border-radius: 3px;
-        pointer-events: none;
-      }
-      svg {
-        color: var(--tint-color);
-      }
-    }
-    input {
-      box-sizing: border-box;
-      width: 100%;
-      font-size: var(--font-size);
-      padding: var(--input-padding);
-      outline: none;
-      border: none;
-      background: transparent;
-      color: var(--font-color);
-    }
-    svg {
-      color: var(--border-color);
-      width: var(--icon-size);
-      height: var(--icon-size);
-      margin-right: 5px;
-      cursor: pointer;
-    }
-  }
+  // The focus ring comes from :focus-within, so focusing never re-renders.
+  .input,
   .textarea {
     position: relative;
     display: flex;
-    justify-content: space-between;
     align-items: center;
     flex-wrap: nowrap;
     border: 1px solid var(--border-color);
-    border-radius: 0.2rem;
+    border-radius: min(var(--field-radius, var(--radius, 6px)), var(--radius-cap));
+    background: var(--segment-color);
     &:hover {
-      border: 1px solid var(--border-color-dark);
+      border-color: var(--border-color-dark);
     }
-    &.focus {
-      border: 1px solid transparent;
-      &::before {
-        content: '';
-        position: absolute;
-        top: -1px;
-        bottom: -1px;
-        left: -1px;
-        right: -1px;
-        border: 2px solid var(--tint-color);
-        border-radius: 3px;
-        pointer-events: none;
-      }
-      svg {
+    &:focus-within {
+      border-color: var(--tint-color);
+      outline: 1px solid var(--tint-color);
+      .inputIconButton {
         color: var(--tint-color);
       }
     }
+    input,
     textarea {
       box-sizing: border-box;
       width: 100%;
-      font-size: var(--font-size);
+      min-width: 0;
       padding: var(--input-padding);
-      outline: none;
       border: none;
-      resize: none;
+      outline: none;
       background: transparent;
       color: var(--font-color);
+      font-size: var(--font-size);
+      // Fixed, so an inline label's first line sits level with the text.
+      line-height: 1.25;
+      &:disabled {
+        opacity: var(--opacity);
+      }
+    }
+    textarea {
+      resize: vertical;
     }
   }
+  // Label and field on one line, for dense forms. A shared --label-width lines
+  // the fields up; the label's top padding matches the field's, so it sits on
+  // the first text line of an input, a dropdown and a textarea alike.
+  &[data-label='left'] {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--input-padding);
+    > .label {
+      flex: 0 0 var(--label-width, auto);
+      box-sizing: border-box;
+      margin: 0;
+      padding-top: calc(var(--input-padding) + 1px);
+      // Long labels wrap at spaces inside the label column (never clipped);
+      // the first line stays level with the field's text. A single word wider
+      // than the column widens it rather than being split mid-word.
+      min-width: min-content;
+      line-height: 1.25;
+    }
+    > :not(.label) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+  // Text or an icon inside the box, before or after the text.
+  .inputAffix {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--font-inactive-color);
+    white-space: nowrap;
+    &:first-child {
+      padding-left: var(--input-padding);
+    }
+    &:last-child {
+      padding-right: var(--input-padding);
+    }
+    svg {
+      width: var(--icon-size);
+      height: var(--icon-size);
+    }
+  }
+  // A Button inside the box (prefix / suffix): two size steps smaller and inset
+  // 3px from the border, so it never touches the edge and never makes the box
+  // taller (it stretches to the box height minus the inset).
+  .inputAffix:has(> .button) {
+    align-self: stretch;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    > .button {
+      align-self: stretch;
+      margin: 0;
+      padding: 0 var(--input-padding);
+      border-radius: min(var(--field-inner-radius, 4px), var(--radius-cap));
+      font-size: calc(var(--font-size) - 2px);
+    }
+  }
+  .inputIconButton + .inputAffix:has(> .button) {
+    margin-left: 2px;
+  }
+  // Addons are joined to the box: the shared edges lose their radius and
+  // overlap by the 1px border.
+  .inputGroup {
+    display: flex;
+    align-items: stretch;
+    > .input {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    > :not(:first-child) {
+      margin-left: -1px;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    > :not(:last-child) {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    > .input:focus-within {
+      z-index: 1;
+    }
+  }
+  .inputAddon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 0 var(--input-padding);
+    border: 1px solid var(--border-color);
+    border-radius: min(var(--field-radius, var(--radius, 6px)), var(--radius-cap));
+    background: var(--tab-bg-color);
+    color: var(--font-inactive-color);
+    white-space: nowrap;
+    // A button fills the addon and takes its corners.
+    &:has(> .button) {
+      align-items: stretch;
+      padding: 0;
+      border: none;
+      background: none;
+    }
+    > .button {
+      align-self: stretch;
+      margin: 0;
+      border-radius: inherit;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    > .button + .button {
+      margin-left: -1px;
+    }
+  }
+  .inputIconButton {
+    display: inline-flex;
+    flex: none;
+    padding: 0;
+    margin-right: 5px;
+    border: 0;
+    background: none;
+    color: var(--border-color-dark);
+    cursor: pointer;
+    svg {
+      width: var(--icon-size);
+      height: var(--icon-size);
+    }
+  }
+  // The password eye: darker than the clear icon (it is an action, not a hint),
+  // keyboard-reachable, with a focus ring of its own.
+  .inputRevealButton {
+    color: var(--font-inactive-color);
+    border-radius: min(4px, var(--radius-cap));
+    &:hover,
+    &[aria-pressed='true'] {
+      color: var(--font-color);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tint-color);
+      outline-offset: 1px;
+    }
+    &:disabled {
+      cursor: default;
+      opacity: var(--opacity);
+    }
+  }
+  // Positioned against .input's padding box: -1px lines the menu up with the
+  // input's outer border edge, and the margin leaves a small gap.
   .selectionContainer {
+    left: -1px;
+    width: calc(100% + 2px);
+    z-index: 100000;
     &.top100 {
-      margin-top: 1px;
-      margin-bottom: 1px;
+      top: calc(100% + 1px);
+      margin-top: 4px;
     }
     &.bottom100 {
-      margin-top: 0;
-      margin-bottom: 1px;
+      bottom: calc(100% + 1px);
+      margin-bottom: 4px;
     }
     &::-webkit-scrollbar {
       display: none;
     }
     & .ReactVirtualized__List {
+      box-sizing: border-box;
+      border: 1px solid var(--border-color);
+      border-radius: min(6px, var(--radius-cap));
       background: var(--segment-color);
-      // border: 1px solid var(--tint-color); // Bug in perfect-scrollbar
-      box-shadow: rgba(0, 0, 0, 0.133) 0px 3.2px 7.2px 0px,
-        rgba(0, 0, 0, 0.11) 0px 0.6px 1.8px 0px;
-      margin: 0 0 0 -1px;
+      box-shadow: var(--box-shadow);
       z-index: 100000;
+    }
+    // Height comes from DropdownMenu (font size × 1.25 + padding), so one line
+    // always fits; long text ends in an ellipsis instead of being clipped.
+    // A group title: same row height as an option, quieter text.
+    .selectionGroup {
+      display: flex;
+      align-items: flex-end;
+      box-sizing: border-box;
+      padding: 0 var(--input-padding) calc(var(--input-padding) * 0.5);
+      color: var(--font-inactive-color);
+      font-size: calc(var(--font-size) * 0.8);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: default;
     }
     .selection {
       width: 100%;
       box-sizing: border-box;
+      padding: var(--input-padding);
+      font-size: var(--font-size);
+      line-height: 1.25;
+      white-space: nowrap;
       text-overflow: ellipsis;
       overflow: hidden;
-      //   border-bottom: 1px solid var(--border-color);
-      padding: var(--input-padding);
       cursor: pointer;
+      // Light fills and the normal text colour: easy to read at a glance.
       &:hover {
-        background: var(--tint-color-light);
-        color: #ffffff;
+        background: var(--option-hover);
       }
       &.active {
-        background: var(--tint-color);
-        color: #ffffff;
+        background: var(--option-active);
+        font-weight: 600;
         &:hover {
-          background: var(--tint-color);
+          background: var(--option-active);
         }
+      }
+      // Options under a group title are indented a little.
+      &.inGroup {
+        padding-left: calc(var(--input-padding) * 2);
       }
       &:nth-last-child(1) {
         border: none;
@@ -186,32 +293,269 @@ $GRID_ROW_HEIGHT: 24px;
     }
   }
 }
+// A wrapped inline label makes its field taller only below the input, so a
+// row of inline fields lines up by the top (the input row), not the bottom.
+.row:has(> .inputContainer[data-label='left']) {
+  align-items: flex-start;
+}
+// ---- TabBar ------------------------------------------------------------------------------------
+// The active tab is styled from aria-selected; nothing moves between tabs, so a
+// change repaints two buttons only.
 .tabBar {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  align-items: center;
-  width: 100%;
-  border-bottom: 1px solid var(--border-color);
-  background: var(--tab-bg-color);
-  & .tab {
+  align-items: stretch;
+  gap: var(--space-2);
+  max-width: 100%;
+  font-size: var(--font-size);
+  // A horizontal bar wider than its container scrolls sideways (phones)
+  // instead of pushing the page wider.
+  &:not([aria-orientation='vertical']):not([data-full]) {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    .tab {
+      flex: none;
+    }
+  }
+  &[aria-orientation='vertical'] {
+    flex-direction: column;
+    .tab {
+      justify-content: flex-start;
+      text-align: left;
+    }
+  }
+  &[data-full] .tab {
+    flex: 1 1 0;
+    justify-content: center;
+    // Shares of the width, never wider: without this a flex item is at least
+    // as wide as its text, and at large sizes the bar overflows its container.
+    min-width: 0;
+    .tabLabel {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+  }
+  // Stacked tabs (a phone bottom bar) are narrow: little side padding.
+  &[data-full][data-stacked] .tab {
+    padding-left: calc(var(--input-padding) * 0.3);
+    padding-right: calc(var(--input-padding) * 0.3);
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: max(1px, calc(0.45em * var(--density)));
     padding: var(--tab-padding);
+    border: 0;
+    background: none;
+    color: var(--font-inactive-color);
+    font: inherit;
+    line-height: 1.4;
+    white-space: nowrap;
     cursor: pointer;
-    color: var(--font-color);
-    font-size: var(--title-font-size);
-    line-height: 1.5;
-    border-bottom: 1px solid transparent;
-    &.active {
-      color: var(--tint-color);
-      font-weight: 700;
-      border-bottom: 1px solid var(--tint-color);
+    &:hover:not(:disabled):not([aria-selected='true']) {
+      color: var(--font-color);
     }
-    &:hover {
-      color: var(--tint-color);
+    &:focus-visible {
+      outline: 2px solid var(--tint-color);
+      outline-offset: -2px;
     }
-    &[disabled] {
-      pointer-events: none;
+    &:disabled {
+      cursor: default;
       opacity: var(--opacity);
+    }
+    &[aria-selected='true'] {
+      color: var(--font-color);
+      font-weight: 600;
+    }
+  }
+  &[data-stacked] .tab {
+    flex-direction: column;
+    gap: var(--space-2);
+    font-size: 0.8em;
+    .tabIcon svg {
+      width: 1.5em;
+      height: 1.5em;
+    }
+  }
+  // The label is as wide as its bold version: an invisible bold copy below it
+  // takes the space, so the bar does not shift when the selection moves.
+  .tabLabel[data-text] {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    &::after {
+      content: attr(data-text);
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      font-weight: 700;
+      pointer-events: none;
+      user-select: none;
+    }
+  }
+  .tabIcon {
+    display: inline-flex;
+    svg {
+      width: var(--icon-size);
+      height: var(--icon-size);
+    }
+  }
+  .tabBadge {
+    min-width: 1.5em;
+    padding: 0 max(1px, calc(0.45em * var(--density)));
+    border-radius: min(999px, var(--radius-cap));
+    background: var(--tab-bg-color);
+    color: var(--font-inactive-color);
+    font-size: 0.78em;
+    font-weight: 600;
+    line-height: 1.6;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // line: an underline on the active tab, a hairline under the bar.
+  &[data-variant='line'] {
+    gap: 0;
+    border-bottom: 1px solid var(--border-color);
+    .tab {
+      margin-bottom: -1px;
+      border-bottom: 2px solid transparent;
+      &[aria-selected='true'] {
+        border-bottom-color: var(--tint-color);
+        color: var(--tint-color);
+      }
+    }
+    &[aria-orientation='vertical'] {
+      border-bottom: 0;
+      border-left: 1px solid var(--border-color);
+      .tab {
+        margin: 0 0 0 -1px;
+        border-bottom: 0;
+        border-left: 2px solid transparent;
+        &[aria-selected='true'] {
+          border-left-color: var(--tint-color);
+        }
+      }
+    }
+  }
+
+  // pills: the active tab is filled.
+  &[data-variant='pills'] {
+    gap: var(--space-4);
+    .tab {
+      border-radius: min(999px, var(--radius-cap));
+      &:hover:not(:disabled):not([aria-selected='true']) {
+        background: var(--tab-bg-color);
+      }
+      &[aria-selected='true'] {
+        background: var(--button-fill);
+        color: var(--button-fill-text);
+      }
+      &[aria-selected='true'] .tabBadge {
+        background: color-mix(in srgb, var(--button-fill-text) 22%, transparent);
+        color: inherit;
+      }
+    }
+    &[aria-orientation='vertical'] .tab {
+      border-radius: min(8px, var(--radius-cap));
+    }
+  }
+
+  // segmented: one control; the active segment is a raised surface.
+  &[data-variant='segmented'] {
+    display: inline-flex;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: min(9px, var(--radius-cap));
+    background: var(--tab-bg-color);
+    .tab {
+      padding: calc(var(--input-padding) * 0.7) calc(var(--input-padding) * 1.4);
+      border-radius: min(6px, var(--radius-cap));
+      &[aria-selected='true'] {
+        background: var(--segment-color);
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.08),
+          0 0 0 1px var(--border-color);
+      }
+    }
+    &[data-full] {
+      display: flex;
+    }
+  }
+
+  // card: folder tabs; the active one joins the content below.
+  &[data-variant='card'] {
+    gap: var(--space-4);
+    padding: 0 var(--space-4);
+    border-bottom: 1px solid var(--border-color);
+    .tab {
+      margin-bottom: -1px;
+      border: 1px solid transparent;
+      border-radius: min(8px, var(--radius-cap)) min(8px, var(--radius-cap)) 0 0;
+      background: var(--tab-bg-color);
+      &[aria-selected='true'] {
+        border-color: var(--border-color);
+        border-bottom-color: var(--segment-color);
+        background: var(--segment-color);
+      }
+    }
+  }
+
+  // navbar: a floating rounded bar for app navigation.
+  &[data-variant='navbar'] {
+    display: inline-flex;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--border-color);
+    border-radius: min(999px, var(--radius-cap));
+    background: var(--segment-color);
+    box-shadow: var(--box-shadow);
+    .tab {
+      border-radius: min(999px, var(--radius-cap));
+      &:hover:not(:disabled):not([aria-selected='true']) {
+        background: var(--tab-bg-color);
+      }
+      &[aria-selected='true'] {
+        background: color-mix(in srgb, var(--tint-color) 14%, transparent);
+        color: var(--tint-color);
+      }
+    }
+    &[data-full] {
+      display: flex;
+    }
+    // Stacked (the phone bottom bar) keeps fully rounded tabs too: the bar is a
+    // pill, so the end tabs' selected fill must follow its curve.
+    &[aria-orientation='vertical'] {
+      border-radius: min(18px, var(--radius-cap));
+      .tab {
+        border-radius: min(12px, var(--radius-cap));
+      }
+    }
+  }
+
+  // sidebar: a navigation list for a side column.
+  &[data-variant='sidebar'] {
+    gap: var(--space-1);
+    .tab {
+      padding: calc(var(--input-padding) * 0.8) var(--input-padding);
+      border-radius: min(6px, var(--radius-cap));
+      font-weight: 400;
+      &:hover:not(:disabled):not([aria-selected='true']) {
+        background: var(--tab-bg-color);
+      }
+      &[aria-selected='true'] {
+        background: var(--tab-bg-color);
+        color: var(--font-color);
+        font-weight: 600;
+      }
+      .tabBadge {
+        margin-left: auto;
+      }
     }
   }
 }
@@ -222,11 +566,41 @@ $GRID_ROW_HEIGHT: 24px;
   font-size: var(--font-size);
   cursor: pointer;
   padding: var(--input-padding);
+  // Native checkbox, tinted by the browser.
+  input {
+    width: 1.1em;
+    height: 1.1em;
+    margin: 0;
+    accent-color: var(--tint-color);
+    cursor: inherit;
+  }
   & span {
     margin: 0 0 0 var(--input-padding);
   }
   &:hover {
     color: var(--font-color);
+  }
+  &[aria-disabled='true'] {
+    pointer-events: none;
+    opacity: var(--opacity);
+  }
+}
+.excelToolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border: 1px solid var(--border-color);
+  border-bottom: 0;
+  background: var(--tab-bg-color);
+  .excelToolbarButton {
+    font-size: 0.9em;
+  }
+  .excelToolbarStatus {
+    margin-left: auto;
+    color: var(--font-inactive-color);
+    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
   }
 }
 .gridContainer {
@@ -242,21 +616,24 @@ $GRID_ROW_HEIGHT: 24px;
   // flex: 0 0 75px;
   z-index: 10;
 }
-.ps__rail-x,
-.ps__rail-y {
-  opacity: 1 !important;
-  z-index: 1000;
-  cursor: pointer;
-}
 .ReactVirtualized__Grid {
   outline: 0;
-  overflow: hidden !important;
+  // Header and row-number grids follow the body's scroll position; they never
+  // scroll on their own, so they show no scrollbar. Other grids scroll natively.
+  &.gridHeader,
+  &.orderGridHeader,
+  &.orderGridBody,
+  &.orderGridFilter,
+  &.selectGridHeader,
+  &.selectGridBody {
+    overflow: hidden !important;
+  }
   &.selectGridHeader,
   &.orderGridHeader {
     position: absolute;
     left: 0;
     top: 0;
-    background: var(--border-color-darker);
+    background: var(--border-color);
     border-bottom: 1px solid var(--border-color-dark);
     border-right: 1px solid var(--border-color-dark);
     & .selectGridHeaderCell,
@@ -265,7 +642,7 @@ $GRID_ROW_HEIGHT: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 5px;
+      padding: 0 var(--space-5);
       box-sizing: border-box;
     }
   }
@@ -295,7 +672,7 @@ $GRID_ROW_HEIGHT: 24px;
       border-right: 1px solid var(--border-color-dark);
       border-bottom: 1px solid var(--border-color-dark);
       background: var(--border-color);
-      padding: 0 5px;
+      padding: 0 var(--space-5);
       box-sizing: border-box;
       &.active {
         background: var(--red-light);
@@ -313,7 +690,7 @@ $GRID_ROW_HEIGHT: 24px;
       font-size: var(--grid-font-size);
       display: flex;
       justify-content: center;
-      padding: 0 5px;
+      padding: 0 var(--space-5);
       box-sizing: border-box;
       border-right: 1px solid var(--border-color-dark);
       background: var(--border-color);
@@ -329,7 +706,7 @@ $GRID_ROW_HEIGHT: 24px;
         left: 0;
         bottom: 0;
         box-sizing: border-box;
-        padding: 0 5px;
+        padding: 0 var(--space-5);
         outline: 0;
         border: none;
         color: var(--tint-color);
@@ -339,11 +716,16 @@ $GRID_ROW_HEIGHT: 24px;
       & .gridHeaderCellOrderIcon {
         opacity: 0;
         line-height: $GRID_ROW_HEIGHT;
-        &[data-opacity="true"] {
+        &[data-opacity='true'] {
           margin-left: 5px;
           margin-right: 5px;
           opacity: 1;
         }
+      }
+      // Only beside the title row, so it never covers the filter input.
+      & .gridResizeHandle {
+        bottom: auto;
+        height: $GRID_ROW_HEIGHT;
       }
       & .gridDragIcon {
         position: absolute;
@@ -380,10 +762,10 @@ $GRID_ROW_HEIGHT: 24px;
         width: 100%;
         height: 100%;
         box-sizing: border-box;
-        padding: 0 5px;
+        padding: 0 var(--space-5);
         outline: 0;
         border-width: 0 1px 1px 0;
-        border-color: #e8e8e8;
+        border-color: var(--border-color);
         border-style: solid;
         color: var(--tint-color);
         background: transparent;
@@ -401,7 +783,7 @@ $GRID_ROW_HEIGHT: 24px;
       align-items: center;
       border-right: 1px solid var(--border-color);
       border-bottom: 1px solid var(--border-color);
-      padding: 0 5px;
+      padding: 0 var(--space-5);
       box-sizing: border-box;
       &.active {
         background: var(--red-light);
@@ -411,10 +793,10 @@ $GRID_ROW_HEIGHT: 24px;
       height: 100%;
       max-width: 500px;
       box-sizing: border-box;
-      padding: 0 5px;
+      padding: 0 var(--space-5);
       outline: 0;
       border-width: 0 1px 1px 0;
-      border-color: #e8e8e8;
+      border-color: var(--border-color);
       border-style: solid;
       color: var(--font-color);
       background: transparent;
@@ -432,7 +814,7 @@ $GRID_ROW_HEIGHT: 24px;
       //   background: var(--bg-color);
       //   z-index: 1000000;
       // }
-      &[data-focus="true"] {
+      &[data-focus='true'] {
         border: 1px solid var(--tint-color);
         background: var(--bg-color) !important;
         &:focus {
@@ -447,17 +829,18 @@ $GRID_ROW_HEIGHT: 24px;
           cursor: text;
         }
       }
-      &[data-select="true"] {
-        background: rgba(200, 200, 200, 0.2);
+      // A pale wash, clearly lighter than the grid lines around it.
+      &[data-select='true'] {
+        background: var(--cell-selection);
       }
       input {
         width: 100%;
         height: 100%;
         box-sizing: border-box;
-        padding: 0 5px;
+        padding: 0 var(--space-5);
         outline: 0;
         border-width: 0 1px 1px 0;
-        border-color: #e8e8e8;
+        border-color: var(--border-color);
         border-style: solid;
         color: var(--font-color);
         background: transparent;
@@ -467,10 +850,10 @@ $GRID_ROW_HEIGHT: 24px;
         height: 100%;
         line-height: $GRID_ROW_HEIGHT;
         box-sizing: border-box;
-        padding: 0 5px;
+        padding: 0 var(--space-5);
         outline: 0;
         border-width: 0 1px 1px 0;
-        border-color: #e8e8e8;
+        border-color: var(--border-color);
         border-style: solid;
         color: var(--font-color);
         background: transparent;
@@ -479,110 +862,1745 @@ $GRID_ROW_HEIGHT: 24px;
   }
 }
 
-.backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  background: var(--backdrop-color);
-  width: 100%;
-  height: 100%;
-  z-index: 1000000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  & .modalContent {
-    width: 80%;
+// ---- Modal (native <dialog>) -----------------------------------------------------
+.modal {
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: min(12px, var(--radius-cap));
+  background: var(--segment-color);
+  color: var(--font-color);
+  box-shadow: var(--box-shadow);
+  font-size: var(--font-size);
+  // A literal colour: ::backdrop does not see the theme's custom properties in
+  // every browser version.
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .modalContent {
     display: flex;
     flex-direction: column;
+    max-height: inherit;
+  }
+  .modalHeader {
+    display: flex;
+    align-items: center;
+    gap: var(--input-padding);
+    padding: var(--segment-padding) var(--segment-padding) 0;
+  }
+  .modalTitle {
+    flex: 1;
+    font-size: var(--title-font-size);
+    font-weight: 600;
+  }
+  .modalClose {
+    display: inline-flex;
+    padding: var(--space-4);
+    border: 0;
+    border-radius: min(6px, var(--radius-cap));
+    background: none;
+    color: var(--font-inactive-color);
+    font-size: 1.25em;
+    cursor: pointer;
+    outline: none;
+    &:hover {
+      background: var(--tab-bg-color);
+      color: var(--font-color);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tint-color);
+    }
+  }
+  .modalBody {
+    padding: var(--segment-padding);
+    overflow: auto;
+  }
+  .modalFooter {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--button-margin);
+    padding: 0 var(--segment-padding) var(--segment-padding);
+    .button {
+      margin: 0;
+    }
+  }
+}
+
+// ---- Notice (toasts, a manual popover in the top layer) ---------------------------
+.noticeHost {
+  // Reset the UA popover box: a transparent stack in the top-right corner.
+  inset: 16px 16px auto auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  display: none;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: min(360px, calc(100vw - 32px));
+  &:popover-open {
+    display: flex;
+  }
+}
+// The state is the background and the icon: a faint wash of the state colour
+// over the surface, with a matching hairline. No side stripe.
+.notice {
+  --notice-color: var(--blue);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+  padding: var(--space-12) var(--space-12) var(--space-12) var(--space-14);
+  border: 1px solid color-mix(in srgb, var(--notice-color) 28%, var(--segment-color));
+  border-radius: min(10px, var(--radius-cap));
+  background: color-mix(in srgb, var(--notice-color) 11%, var(--segment-color));
+  color: var(--font-color);
+  box-shadow: var(--box-shadow);
+  font-size: var(--font-size);
+  line-height: 1.4;
+  &[data-type='success'] {
+    --notice-color: var(--green);
+  }
+  &[data-type='warning'] {
+    --notice-color: var(--yellow);
+  }
+  &[data-type='error'] {
+    --notice-color: var(--red);
+  }
+  &[data-type='loading'] {
+    --notice-color: var(--font-inactive-color);
+    border-color: var(--border-color);
     background: var(--segment-color);
-    & .modalHeader {
-      padding: var(--container-padding);
-      font-size: var(--title-font-size);
+  }
+  .noticeIcon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--notice-color);
+  }
+  // A ring with one coloured quarter, turned with transform only.
+  .noticeSpinner {
+    box-sizing: border-box;
+    border: 2px solid color-mix(in srgb, var(--font-color) 15%, transparent);
+    border-top-color: var(--tint-color);
+    border-radius: 50%;
+    animation: notice-spin 0.8s linear infinite;
+  }
+  .noticeText {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .noticeTitle {
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .noticeClose {
+    display: inline-flex;
+    flex: none;
+    padding: var(--space-2);
+    border: 0;
+    border-radius: min(4px, var(--radius-cap));
+    background: none;
+    color: var(--font-inactive-color);
+    cursor: pointer;
+    &:hover {
+      background: color-mix(in srgb, var(--font-color) 8%, transparent);
+      color: var(--font-color);
     }
-    & .modalBody {
-      display: flex;
-      flex-direction: column;
-      padding: var(--container-padding);
-      border-bottom: 1px solid var(--border-color);
-      border-top: 1px solid var(--border-color);
-    }
-    & .modalFooter {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      padding: var(--container-padding);
-    }
+  }
+}
+@keyframes notice-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice .noticeSpinner {
+    animation-duration: 2.4s;
   }
 }
 
 .contextMenu {
-  position: absolute;
-  // padding: var(--input-padding);
-  box-shadow: var(--box-shadow);
-  background: var(--bg-color);
+  // A manual popover placed at the pointer, in viewport coordinates.
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  min-width: 220px;
+  padding: var(--space-4);
   border: 1px solid var(--border-color);
-  z-index: 100000000;
-  & .contextMenuSelection {
+  border-radius: min(8px, var(--radius-cap));
+  background: var(--segment-color);
+  color: var(--font-color);
+  box-shadow: var(--box-shadow);
+  font-size: var(--font-size);
+  outline: none;
+}
+.contextMenuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--input-padding);
+  padding: calc(var(--input-padding) * 0.75) var(--input-padding);
+  border-radius: min(5px, var(--radius-cap));
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  &:hover,
+  &:focus-visible,
+  &:focus {
+    background: var(--tab-bg-color);
+  }
+  &[data-danger] {
+    color: var(--red);
+    &:hover,
+    &:focus {
+      background: var(--red-light);
+    }
+  }
+  &[aria-disabled] {
+    cursor: default;
+    opacity: var(--opacity);
+    background: none;
+  }
+}
+.contextMenuIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--font-inactive-color);
+  svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+}
+.contextMenuLabel {
+  flex: 1 1 auto;
+}
+.contextMenuKeys {
+  margin-left: var(--segment-padding);
+}
+.contextMenuDivider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border-color);
+}
+
+// ---- Table (components/Table) ---------------------------------------------
+// Scrolls sideways when the columns need more room than the container has.
+.vTableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.vTable {
+  // AutoSizer's wrapper is 0px wide; size to the table so the frame fits it.
+  width: fit-content;
+  color: var(--font-color);
+  font-size: var(--grid-font-size);
+  // react-virtualized gives rows and the header row the table width plus a
+  // padding-right as wide as the scrollbar. Border-box keeps that padding
+  // inside the width; content-box would push the last column under the
+  // scrollbar.
+  .ReactVirtualized__Table__headerRow,
+  .ReactVirtualized__Table__row {
+    box-sizing: border-box;
+  }
+  .ReactVirtualized__Table__headerRow {
+    // Header cells fill the header height, so their content can centre in it.
+    align-items: stretch;
+    text-transform: none;
+    background: var(--tab-bg-color);
+  }
+  .ReactVirtualized__Table__headerColumn,
+  .ReactVirtualized__Table__rowColumn {
+    margin: 0;
+    padding: 0 var(--space-8);
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .ReactVirtualized__Table__headerColumn:first-of-type,
+  .ReactVirtualized__Table__rowColumn:first-of-type {
+    margin-left: 0;
+  }
+  .ReactVirtualized__Table__headerColumn {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    &.tableSelectColumn {
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+  }
+  .ReactVirtualized__Table__rowColumn.tableSelectColumn {
+    display: flex;
+    justify-content: center;
+    padding: 0;
+  }
+  .tableHeaderMain {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .tableHeaderLabel {
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     align-items: center;
-    white-space: nowrap;
-    padding: var(--input-padding);
+  }
+  // One row high, edge to edge under the title, split from it by a line:
+  // the same filter as Grid and Excel.
+  .tableHeaderFilter {
+    flex: none;
+    height: var(--row-height);
+    margin: 0 calc(-1 * var(--space-8));
+    padding: 0 var(--space-8);
+    min-width: 0;
+    box-sizing: border-box;
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    border-radius: 0;
+    outline: 0;
+    color: var(--tint-color);
+    background: var(--segment-color);
+    font: inherit;
+    &::placeholder {
+      color: var(--font-inactive-color);
+      opacity: 0.7;
+    }
+  }
+  .tableAlign-left {
+    text-align: left;
+    .tableHeaderLabel {
+      justify-content: flex-start;
+    }
+  }
+  .tableAlign-center {
+    text-align: center;
+    .tableHeaderLabel {
+      justify-content: center;
+    }
+  }
+  .tableAlign-right {
+    text-align: right;
+    .tableHeaderLabel {
+      justify-content: flex-end;
+    }
+  }
+  .ReactVirtualized__Table__row.selected {
+    background: color-mix(in srgb, var(--tint-color) 12%, transparent);
+  }
+  // A selected row is one fill: the rules above and below it take the tint,
+  // so they do not stack into a dark band against the fill.
+  &[data-border] .ReactVirtualized__Table__row.selected,
+  &[data-border] .ReactVirtualized__Table__row:has(+ .selected) {
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--tint-color) 14%,
+      var(--segment-color)
+    );
+  }
+  &[data-striped] .ReactVirtualized__Table__row.odd:not(.selected) {
+    background: color-mix(in srgb, var(--font-color) 4%, transparent);
+  }
+
+  // Lines: rows draws horizontal rules, columns vertical ones, all both plus a frame.
+  &[data-border='rows'],
+  &[data-border='all'] {
+    .ReactVirtualized__Table__headerRow,
+    .ReactVirtualized__Table__row {
+      border-bottom: 1px solid var(--border-color);
+    }
+  }
+  &[data-border='columns'],
+  &[data-border='all'] {
+    .ReactVirtualized__Table__headerColumn:not(:last-child),
+    .ReactVirtualized__Table__rowColumn:not(:last-child) {
+      border-right: 1px solid var(--border-color);
+    }
+    .ReactVirtualized__Table__rowColumn {
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+    }
+    .ReactVirtualized__Table__rowColumn.tableAlign-center {
+      justify-content: center;
+    }
+    .ReactVirtualized__Table__rowColumn.tableAlign-right {
+      justify-content: flex-end;
+    }
+  }
+  // The frame is an inset outline: a border would make the table 2px wider
+  // than the width AutoSizer measured, and its right and bottom edges would be
+  // cut off. An outline takes no room and paints above the cells.
+  &[data-border='all'] {
+    outline: 1px solid var(--border-color);
+    outline-offset: -1px;
+  }
+}
+.ReactVirtualized__Table__headerTruncatedText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+// ---- Column resize handles (Table, Excel, Grid) ------------------------------
+// One behaviour for all three: an invisible 9px hit area centred on the column
+// edge. The col-resize cursor is the only feedback; nothing is drawn.
+.DragHandle,
+.gridResizeHandle,
+.vGridResizeHandle {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  width: 9px;
+  z-index: 2;
+  cursor: col-resize;
+  // Pointer drags must not scroll the page or select header text.
+  touch-action: none;
+  user-select: none;
+  background: none;
+}
+.vTable .ReactVirtualized__Table__headerColumn {
+  position: relative;
+  overflow: visible;
+}
+
+// ---- Empty state shared by Excel and Table --------------------------------
+.gridEmpty,
+.ReactVirtualized__Table__noRows {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--font-inactive-color);
+  font-size: var(--grid-font-size);
+}
+
+// ---- Virtualized Grid (components/Grid) -----------------------------------
+.vGrid {
+  position: relative;
+  border: 1px solid var(--border-color);
+  color: var(--font-color);
+  font-size: var(--grid-font-size);
+
+  .vGridViewport {
+    position: relative;
+    outline: 0;
+    &:focus-visible {
+      // An outline is painted above the grids; a box-shadow would be covered.
+      outline: 2px solid var(--tint-color-light);
+      outline-offset: -2px;
+    }
+  }
+
+  // The global rule hides overflow on every grid; the body grids here scroll natively.
+  .ReactVirtualized__Grid {
+    &.vGridBottomRight,
+    &.vGridBottomLeft {
+      overflow: auto !important;
+    }
+    &.vGridTopLeft,
+    &.vGridTopRight {
+      overflow: hidden !important;
+    }
+  }
+  .vGridBottomLeft,
+  .vGridTopLeft {
+    background: var(--segment-color);
+  }
+
+  .vGridCell {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 var(--space-8);
+    border-right: 1px solid var(--border-color);
     border-bottom: 1px solid var(--border-color);
-    &:nth-last-child(1) {
-      border: none;
+    background: var(--segment-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    &.align-center {
+      justify-content: center;
+      text-align: center;
     }
-    span {
-      margin-left: var(--input-padding);
+    &.align-right {
+      justify-content: flex-end;
+      text-align: right;
     }
-    &[disabled] {
-      pointer-events: none;
+    // Same 1px as the other cell borders (so widths stay identical in the
+    // header, filter and body rows); the darker colour marks the pinned edge.
+    &.fixedEdge {
+      border-right-color: var(--border-color-dark);
     }
+  }
+  .vGridBodyCell {
+    display: block;
+    line-height: var(--vgrid-row-height, 30px);
+    cursor: default;
+  }
+  .vGridLeadingCell {
+    justify-content: center;
+    padding: 0;
+    color: var(--font-inactive-color);
+    .checkbox {
+      padding: 0;
+    }
+  }
+
+  // Row states, applied to every cell of the row.
+  .vGridRow {
+    &.striped {
+      background: var(--bg-color);
+    }
+    &.selected {
+      background: color-mix(
+        in srgb,
+        var(--tint-color) 14%,
+        var(--segment-color)
+      );
+    }
+    &.active {
+      background: color-mix(
+        in srgb,
+        var(--tint-color) 24%,
+        var(--segment-color)
+      );
+    }
+  }
+
+  .vGridHeaderCell {
+    position: relative;
+    background: var(--border-color);
+    border-right-color: var(--border-color-dark);
+    border-bottom-color: var(--border-color-dark);
+    font-weight: 600;
+    overflow: visible;
+    .vGridHeaderText {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  .vGridSortButton {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+    svg {
+      flex: none;
+      color: var(--tint-color);
+    }
+  }
+  .align-center .vGridSortButton {
+    justify-content: center;
+  }
+  .align-right .vGridSortButton {
+    justify-content: flex-end;
+  }
+
+
+  .vGridFilterCell {
+    padding: 0;
+    background: var(--segment-color);
+    input {
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      padding: 0 var(--space-8);
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--tint-color);
+      font: inherit;
+    }
+  }
+
+  .vGridLoaderCell {
+    border-color: transparent;
+  }
+
+  // Spans the whole body width, over the last visible rows.
+  .vGridLoadingBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: $GRID_ROW_HEIGHT;
+    border-top: 1px solid var(--border-color);
+    background: var(--segment-color);
+    color: var(--font-inactive-color);
+    pointer-events: none;
+  }
+
+  .vGridEmpty {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--font-inactive-color);
+    pointer-events: none;
+  }
+
+  .vGridFooter {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    padding: var(--space-6) var(--space-8);
+    border-top: 1px solid var(--border-color);
+    color: var(--font-inactive-color);
+  }
+  .vGridLink {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tint-color);
+    font: inherit;
+    cursor: pointer;
     &:hover {
-      background: var(--border-color);
-      cursor: pointer;
+      text-decoration: underline;
     }
   }
 }
 
-.ReactVirtualized__Table__headerColumn {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    padding: 0;
-    height: $GRID_ROW_HEIGHT;
+// ---- Accordion (native <details>) ----------------------------------------------
+.accordion {
+  border: 1px solid var(--border-color);
+  border-radius: min(8px, var(--radius-cap));
+  background: var(--segment-color);
+  overflow: hidden;
 }
-.ReactVirtualized__Table__row {
-    height: $GRID_ROW_HEIGHT;
-    // border-bottom: 1px solid var(--border-color);
-    & .ReactVirtualized__Table__rowColumn {
-        // border-right: 1px solid var(--border-color);
-        // height: 100%;
+.accordionItem {
+  & + & {
+    border-top: 1px solid var(--border-color);
+  }
+  &[aria-disabled='true'] > .accordionTitle {
+    cursor: default;
+    opacity: var(--opacity);
+    &:hover {
+      background: none;
     }
+  }
 }
-.ReactVirtualized__Table__headerTruncatedText {
-    flex: auto;
+.accordionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--input-padding);
+  padding: var(--input-padding) var(--segment-padding);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  &::-webkit-details-marker {
+    display: none;
+  }
+  &:hover {
+    background: var(--tab-bg-color);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+    outline-offset: -2px;
+  }
+  // Chevron drawn with borders; opening only rotates it (transform, no transition).
+  &::after {
+    content: '';
+    flex: none;
+    width: 0.45em;
+    height: 0.45em;
+    border-right: 2px solid var(--font-inactive-color);
+    border-bottom: 2px solid var(--font-inactive-color);
+    transform: rotate(45deg);
+  }
+  .accordionItem[open] > &::after {
+    transform: rotate(-135deg);
+  }
 }
-.DragHandle {
-    flex: 0 0 16px;
-    z-index: 2;
-    cursor: col-resize;
-    color: #0085ff;
+.accordionContent {
+  padding: var(--input-padding) var(--segment-padding) var(--segment-padding);
 }
-.DragHandle:hover {
-    background-color: rgba(0, 0, 0, 0.1);
+
+// Popovers sit in the top layer; floating.ts sets left/top.
+.menu,
+.tooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
 }
-  
-.DragHandleActive,
-.DragHandleActive:hover {
-    color: #0b6fcc;
-    z-index: 3;
+
+.menu {
+  box-sizing: border-box;
+  min-width: 160px;
+  max-height: min(360px, calc(100vh - 16px));
+  overflow-y: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--border-color);
+  border-radius: min(8px, var(--radius-cap));
+  background: var(--segment-color);
+  color: var(--font-color);
+  box-shadow: var(--box-shadow);
+  font-size: var(--font-size);
 }
-  
-.DragHandleIcon {
-    flex: 0 0 12px;
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--input-padding);
+  width: 100%;
+  padding: calc(var(--input-padding) * 0.75) var(--input-padding);
+  border: none;
+  border-radius: min(5px, var(--radius-cap));
+  background: none;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  &:hover,
+  &:focus-visible {
+    background: var(--tab-bg-color);
+  }
+  &.danger {
+    color: var(--red);
+    &:hover,
+    &:focus-visible {
+      background: var(--red-light);
+    }
+  }
+  &:disabled {
+    cursor: default;
+    opacity: var(--opacity);
+    background: none;
+  }
+}
+.menuIcon {
+  display: inline-flex;
+  flex: none;
+  svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+}
+.menuLabel {
+  flex: 1 1 auto;
+}
+.menuExtra {
+  margin-left: var(--segment-padding);
+  color: var(--font-inactive-color);
+  font-size: 0.85em;
+}
+.menuDivider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border-color);
+}
+.menuGroup {
+  padding: var(--input-padding) var(--input-padding) 2px;
+  color: var(--font-inactive-color);
+  font-size: 0.8em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tooltipAnchor {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.tooltip {
+  box-sizing: border-box;
+  max-width: 280px;
+  padding: var(--space-4) var(--space-8);
+  border: none;
+  border-radius: min(5px, var(--radius-cap));
+  background: #1f2430;
+  color: #ffffff;
+  box-shadow: var(--box-shadow);
+  font-size: calc(var(--font-size) - 2px);
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  // Hover and active tips never catch the pointer; a click tip may hold links.
+  &:not([popover='auto']) {
+    pointer-events: none;
+  }
+}
+
+// A native checkbox drawn as a track. The thumb moves with transform only.
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--input-padding);
+  padding: var(--input-padding) 0;
+  color: var(--font-color);
+  font-size: var(--font-size);
+  cursor: pointer;
+  &[aria-disabled='true'] {
+    cursor: default;
+    opacity: var(--opacity);
+  }
+}
+.switchInput {
+  --switch-height: 1.25em;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--switch-height) * 1.8);
+  height: var(--switch-height);
+  margin: 0;
+  border: none;
+  border-radius: var(--switch-height);
+  background: var(--border-color-dark);
+  appearance: none;
+  cursor: inherit;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(var(--switch-height) - 4px);
+    height: calc(var(--switch-height) - 4px);
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    // A transform at rest too, so switching only changes its value (no layout).
+    transform: translateX(0);
+  }
+  &:checked {
+    background: var(--tint-color);
+    &::before {
+      background: var(--on-tint);
+      transform: translateX(calc(var(--switch-height) * 0.8));
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+    outline-offset: 2px;
+  }
+}
+
+// Static message in the page flow. One colour variable per type; the tag is
+// filled with it, the box gets a faint tint of it.
+.message {
+  --message-color: var(--tint-color);
+  --message-ink: var(--on-tint);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+  padding: calc(var(--input-padding) * 1.25) var(--segment-padding);
+  border: 1px solid color-mix(in srgb, var(--message-color) 35%, transparent);
+  border-radius: min(8px, var(--radius-cap));
+  background: color-mix(in srgb, var(--message-color) 6%, var(--segment-color));
+  color: var(--font-color);
+  font-size: var(--font-size);
+  line-height: 1.55;
+  a {
+    color: var(--message-color);
+  }
+  &[data-type='success'] {
+    --message-color: var(--green);
+    --message-ink: #ffffff;
+  }
+  &[data-type='warning'] {
+    --message-color: var(--yellow);
+    --message-ink: #ffffff;
+  }
+  &[data-type='error'] {
+    --message-color: var(--red);
+    --message-ink: #ffffff;
+  }
+}
+.messageIcon {
+  display: inline-flex;
+  flex: none;
+  // Centre the icon on the first line of text.
+  height: 1.55em;
+  align-items: center;
+  color: var(--message-color);
+  svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+}
+.messageTag {
+  flex: none;
+  margin-top: 0.15em;
+  padding: 0 max(1px, calc(0.6em * var(--density)));
+  border-radius: min(4px, var(--radius-cap));
+  background: var(--message-color);
+  color: var(--message-ink);
+  font-size: 0.8em;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.messageBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.messageTitle {
+  font-weight: 600;
+}
+.messageAction {
+  flex: none;
+  align-self: center;
+  .button {
+    margin: 0;
+  }
+}
+
+// Loading placeholder. The highlight is a pseudo-element moved with transform,
+// so it animates on the compositor (no layout, no paint per frame).
+.shimmerGroup {
+  display: flex;
+  flex-direction: column;
+  gap: max(1px, calc(0.6em * var(--density)));
+  width: 100%;
+  &[data-shape='rect'],
+  &[data-shape='circle'] {
+    display: inline-flex;
+    width: auto;
+  }
+  &[data-shape='rect'] {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+    width: 100%;
+  }
 }
-  
+.shimmer {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 1em;
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--font-color) 9%, var(--segment-color));
+  [data-shape='rect'] > & {
+    height: 120px;
+    border-radius: min(8px, var(--radius-cap));
+  }
+  [data-shape='circle'] > & {
+    width: 40px;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  [data-animated='true'] > &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.07)),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: shimmer-sweep 1.4s ease-in-out infinite;
+  }
+}
+@keyframes shimmer-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after {
+    display: none;
+  }
+}
+
+// ---- Rounded fields -------------------------------------------------------------
+// One variable per corner size; inputGroup still squares the inner corners.
+.inputContainer[data-rounded='true'] {
+  --field-radius: 999px;
+  --field-inner-radius: 999px;
+  .textarea {
+    border-radius: min(14px, var(--radius-cap));
+  }
+  .input input {
+    padding-inline: calc(var(--input-padding) * 1.6);
+  }
+  .inputAffix:first-child {
+    padding-left: calc(var(--input-padding) * 1.6);
+  }
+  .inputAddon {
+    padding: 0 calc(var(--input-padding) * 1.4);
+  }
+  .inputAddon:has(> .button) {
+    padding: 0;
+  }
+  .selectionContainer .ReactVirtualized__List {
+    border-radius: min(12px, var(--radius-cap));
+  }
+}
+
+// ---- Keyboard keys ---------------------------------------------------------------
+.kbdGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: inherit;
+}
+// In a field suffix the keys stay clear of the border: smaller text, a
+// tighter line, and the field's own inset around them.
+.inputAffix .kbdGroup {
+  gap: 2px;
+}
+.inputAffix .kbd {
+  min-width: 1.4em;
+  padding: 0 max(1px, calc(0.35em * var(--density)));
+  border-bottom-width: 1px;
+  font-size: 0.72em;
+  line-height: 1.45;
+}
+.kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: max(1px, calc(0.05em * var(--density))) max(1px, calc(0.4em * var(--density)));
+  border: 1px solid var(--border-color);
+  border-bottom-width: 2px;
+  border-radius: min(4px, var(--radius-cap));
+  background: var(--tab-bg-color);
+  color: var(--font-inactive-color);
+  font-family: inherit;
+  font-size: 0.8em;
+  line-height: 1.5;
+  text-align: center;
+}
+// Touch devices (phones, tablets) have no keyboard to press a shortcut on:
+// the hint is removed, and so is an Input suffix that held only the keys.
+// <Kbd showOnTouch> keeps keys that are content rather than a hint.
+@media (hover: none) and (pointer: coarse) {
+  .kbdGroup:not([data-touch='show']),
+  .inputAffix:has(> .kbdGroup:not([data-touch='show']):only-child) {
+    display: none;
+  }
+}
+
+// ---- Button: rounded, group, split ---------------------------------------------------
+.button[data-rounded='true'] {
+  border-radius: min(999px, var(--radius-cap));
+}
+.buttonGroup {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  // Buttons only: a Menu's popover sibling never counts as first or last.
+  > .button {
+    margin: 0;
+    // .button aligns itself to the row end on its own (for form rows). In a
+    // group every button must stretch to the tallest one, or an icon-only
+    // button (SplitButton's arrow) comes out shorter than a text button.
+    align-self: stretch;
+    &:not(:first-of-type) {
+      margin-left: -1px;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    &:not(:last-of-type) {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    // The focused button draws its ring above its neighbours.
+    &:focus-visible,
+    &:hover {
+      position: relative;
+      z-index: 1;
+    }
+  }
+  &[data-rounded='true'] > .button {
+    &:first-of-type {
+      border-top-left-radius: 999px;
+      border-bottom-left-radius: 999px;
+    }
+    &:last-of-type {
+      border-top-right-radius: 999px;
+      border-bottom-right-radius: 999px;
+    }
+  }
+  // Filled buttons share a colour: a faint line keeps them apart.
+  > .button:not([data-outline='true']) + .button:not([data-outline='true']) {
+    border-left-color: color-mix(in srgb, var(--button-ink) 30%, var(--button-color));
+  }
+}
+.splitButtonArrow {
+  padding-left: calc(var(--input-padding) * 0.9);
+  padding-right: calc(var(--input-padding) * 0.9);
+}
+.splitButtonChevron {
+  width: 1em;
+  height: 1em;
+}
+.buttonGroup[data-rounded='true'] > .splitButtonArrow {
+  padding-right: calc(var(--input-padding) * 1.2);
+}
+
+// ---- Radio ------------------------------------------------------------------------
+.radioGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  > .label {
+    display: block;
+    margin: 0 0 calc(var(--segment-padding) / 2) 0;
+    padding: 0;
+  }
+  &[data-direction='column'] .radioOptions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+}
+.radioOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--segment-padding);
+}
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--input-padding);
+  padding: calc(var(--input-padding) / 2) 0;
+  color: var(--font-color);
+  font-size: var(--font-size);
+  cursor: pointer;
+  input {
+    width: 1.1em;
+    height: 1.1em;
+    margin: 0;
+    accent-color: var(--tint-color);
+    cursor: inherit;
+  }
+  &[aria-disabled='true'] {
+    cursor: default;
+    opacity: var(--opacity);
+  }
+}
+
+// ---- Divider ------------------------------------------------------------------------
+.divider {
+  --divider-style: solid;
+  margin: var(--segment-padding) 0;
+  border: 0;
+  border-top: 1px var(--divider-style) var(--border-color);
+  &[data-dashed='true'] {
+    --divider-style: dashed;
+  }
+}
+.dividerText {
+  display: flex;
+  align-items: center;
+  gap: var(--segment-padding);
+  border-top: 0;
+  color: var(--font-inactive-color);
+  font-size: calc(var(--font-size) - 1px);
+  white-space: nowrap;
+  &::before,
+  &::after {
+    content: '';
+    flex: 1 1 0;
+    border-top: 1px var(--divider-style) var(--border-color);
+  }
+  // Left and right keep a short lead line, so the text is not flush.
+  &[data-align='left']::before,
+  &[data-align='right']::after {
+    flex: 0 0 calc(var(--segment-padding) * 1.5);
+  }
+}
+
+// ---- Breadcrumbs -----------------------------------------------------------------------
+.breadcrumbs {
+  font-size: var(--font-size);
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: inline-flex;
+    align-items: center;
+  }
+  svg {
+    width: 1em;
+    height: 1em;
+  }
+}
+.breadcrumbSeparator {
+  display: inline-flex;
+  margin: 0 0.55em;
+  color: var(--font-inactive-color);
+  opacity: 0.7;
+}
+.breadcrumbLink,
+.breadcrumbCurrent {
+  display: inline-flex;
+  align-items: center;
+  gap: max(1px, calc(0.35em * var(--density)));
+}
+.breadcrumbLink {
+  border-radius: min(4px, var(--radius-cap));
+  color: var(--font-inactive-color);
+  text-decoration: none;
+  cursor: pointer;
+  &:hover {
+    color: var(--font-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+    outline-offset: 2px;
+  }
+}
+.breadcrumbCurrent {
+  color: var(--font-color);
+  font-weight: 500;
+}
+.breadcrumbEllipsis {
+  color: var(--font-inactive-color);
+  cursor: default;
+}
+.breadcrumbs[data-variant='back'] .breadcrumbLink {
+  gap: max(1px, calc(0.2em * var(--density)));
+  margin-left: -0.2em;
+}
+
+// ---- Pagination -------------------------------------------------------------------------
+.pagination {
+  --pagination-radius: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--font-size);
+  &[data-rounded='true'] {
+    --pagination-radius: 999px;
+  }
+}
+.paginationItem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2em;
+  height: 2.2em;
+  padding: 0 max(1px, calc(0.5em * var(--density)));
+  border: 1px solid transparent;
+  border-radius: min(var(--pagination-radius), var(--radius-cap));
+  background: none;
+  color: var(--font-color);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  svg {
+    width: 1em;
+    height: 1em;
+  }
+  &:hover:not(:disabled):not([aria-current='page']) {
+    background: var(--tab-bg-color);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+    outline-offset: 1px;
+  }
+  &[aria-current='page'] {
+    border-color: var(--button-fill);
+    background: var(--button-fill);
+    color: var(--button-fill-text);
+    font-weight: 600;
+    cursor: default;
+  }
+  &:disabled:not([aria-current]) {
+    cursor: default;
+    opacity: var(--opacity);
+  }
+}
+.paginationEllipsis {
+  min-width: 1.6em;
+  color: var(--font-inactive-color);
+  text-align: center;
+}
+.paginationStatus {
+  padding: 0 max(1px, calc(0.6em * var(--density)));
+  color: var(--font-inactive-color);
+  font-variant-numeric: tabular-nums;
+}
+
+// ---- Progress -----------------------------------------------------------------------------
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  font-size: var(--font-size);
+}
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  color: var(--font-inactive-color);
+  > :last-child {
+    color: var(--font-color);
+    font-variant-numeric: tabular-nums;
+  }
+}
+.progressTrack {
+  position: relative;
+  height: var(--progress-height);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--font-color) 10%, var(--segment-color));
+  overflow: hidden;
+  [data-rounded='true'] > & {
+    border-radius: min(999px, var(--radius-cap));
+  }
+}
+// The fill always spans the track and is scaled: value changes cost no layout.
+.progressFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--progress-color);
+  transform: scaleX(var(--progress));
+  transform-origin: left;
+  [data-indeterminate='true'] & {
+    width: 40%;
+    transform: translateX(-100%);
+    animation: progress-sweep 1.2s ease-in-out infinite;
+  }
+}
+@keyframes progress-sweep {
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-indeterminate='true'] .progressFill {
+    width: 100%;
+    animation: none;
+    transform: none;
+    opacity: 0.5;
+  }
+}
+
+// ---- Slider ----------------------------------------------------------------------------------
+.sliderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-12);
+  .label {
+    margin-bottom: 4px;
+  }
+}
+// Inline label: the header (label and value) takes the label column.
+.inputContainer[data-label='left']:has(> .slider) {
+  align-items: center;
+  > .sliderHeader {
+    flex: 0 0 var(--label-width, auto);
+    box-sizing: border-box;
+    min-width: min-content;
+    .label {
+      margin: 0;
+      line-height: 1.25;
+    }
+  }
+}
+.sliderValue {
+  color: var(--font-color);
+  font-variant-numeric: tabular-nums;
+}
+.slider {
+  --slider-thumb: 1.15em;
+  position: relative;
+  height: var(--slider-thumb);
+  font-size: var(--font-size);
+  &[aria-disabled='true'] {
+    opacity: var(--opacity);
+  }
+}
+// The track runs edge to edge, lined up with the label and value above it.
+// The thumb centres travel half a thumb in from each end, and so does the fill.
+.sliderTrack {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--font-color) 12%, var(--segment-color));
+}
+// Moved with transform only while dragging (no layout, no paint of the track).
+.sliderFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--slider-thumb) / 2);
+  right: calc(var(--slider-thumb) / 2);
+  border-radius: inherit;
+  background: var(--tint-color);
+  transform-origin: left;
+  transform: translateX(calc(var(--slider-from) * 100%))
+    scaleX(calc(var(--slider-to) - var(--slider-from)));
+}
+.sliderInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+  // Two inputs share the track: only their thumbs catch the pointer.
+  pointer-events: none;
+  &::-webkit-slider-runnable-track {
+    height: 100%;
+    background: none;
+  }
+  &::-moz-range-track {
+    background: none;
+  }
+  &::-webkit-slider-thumb {
+    width: var(--slider-thumb);
+    height: var(--slider-thumb);
+    border: 2px solid var(--tint-color);
+    border-radius: 50%;
+    background: var(--segment-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    appearance: none;
+    pointer-events: auto;
+    cursor: grab;
+  }
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--slider-thumb);
+    height: var(--slider-thumb);
+    border: 2px solid var(--tint-color);
+    border-radius: 50%;
+    background: var(--segment-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    pointer-events: auto;
+    cursor: grab;
+  }
+  &:active::-webkit-slider-thumb {
+    cursor: grabbing;
+  }
+  &:focus-visible {
+    outline: none;
+    &::-webkit-slider-thumb {
+      outline: 2px solid var(--tint-color);
+      outline-offset: 2px;
+    }
+    &::-moz-range-thumb {
+      outline: 2px solid var(--tint-color);
+      outline-offset: 2px;
+    }
+  }
+  &[data-top] {
+    z-index: 1;
+  }
+  &:disabled {
+    cursor: default;
+  }
+}
+// Ticks sit on the track's box. A tick between the thumbs takes the fill colour,
+// computed in CSS from the same variables the drag updates: no re-render.
+.sliderMarks {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--slider-thumb) / 2);
+  right: calc(var(--slider-thumb) / 2);
+  height: 0;
+  pointer-events: none;
+}
+.sliderTick {
+  // 1 when from <= mark <= to, else 0.
+  --on: calc(
+    clamp(0, (var(--slider-to) - var(--mark)) * 1000 + 1, 1) *
+      clamp(0, (var(--mark) - var(--slider-from)) * 1000 + 1, 1)
+  );
+  position: absolute;
+  left: calc(var(--mark) * 100%);
+  top: -4px;
+  width: 2px;
+  height: 8px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: color-mix(
+    in srgb,
+    var(--tint-color) calc(var(--on) * 100%),
+    color-mix(in srgb, var(--font-color) 28%, var(--segment-color))
+  );
+}
+.sliderMarkLabels {
+  position: relative;
+  height: 1.2em;
+  // Same insets as the track (half a 1.15em thumb at the field's font size).
+  margin: 2px calc(1.15em / 2) 0;
+  color: var(--font-inactive-color);
+  font-size: var(--font-size);
+  font-variant-numeric: tabular-nums;
+}
+.sliderMarkLabel {
+  position: absolute;
+  font-size: 0.8em;
+  left: calc(var(--mark) * 100%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+// A single slider: the whole track is clickable.
+.slider:not([data-range]) .sliderInput {
+  pointer-events: auto;
+}
+// A single slider fills from the very start of the track.
+.slider:not([data-range]) .sliderTrack::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--slider-thumb) / 2 + 1px);
+  border-radius: inherit;
+  background: var(--tint-color);
+}
+
+// ---- Calendar ---------------------------------------------------------------------------------
+.calendar {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-10);
+  border: 1px solid var(--border-color);
+  border-radius: min(10px, var(--radius-cap));
+  background: var(--segment-color);
+  color: var(--font-color);
+  font-size: var(--font-size);
+  user-select: none;
+}
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.calendarTitleWrap {
+  display: flex;
+  justify-content: center;
+  flex: 1 1 auto;
+}
+.calendarTitle {
+  padding: max(1px, calc(0.2em * var(--density))) max(1px, calc(0.5em * var(--density)));
+  border: 0;
+  border-radius: min(6px, var(--radius-cap));
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  &:hover:not([data-static]) {
+    background: var(--tab-bg-color);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+  }
+  &[data-static] {
+    cursor: default;
+  }
+}
+// Months and years: 3 × 4 buttons in the same box as the day grid, so the
+// calendar keeps its size when switching views.
+.calendarPicker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  gap: var(--space-4);
+  width: calc(2.3em * 7);
+  // Weekday row + 6 weeks of days, with the grid's gaps.
+  height: calc(2.3em * 6 + 1.6em + 12px);
+}
+.calendarPickerCell {
+  border: 0;
+  border-radius: min(8px, var(--radius-cap));
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  &:hover:not(:disabled):not([data-selected]) {
+    background: var(--tab-bg-color);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+    outline-offset: -2px;
+  }
+  &[data-today] {
+    font-weight: 700;
+  }
+  &[data-selected] {
+    background: var(--tint-color);
+    color: var(--on-tint);
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.35;
+  }
+}
+.calendarFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border-color);
+}
+.calendarNav {
+  display: inline-flex;
+  padding: max(1px, calc(0.35em * var(--density)));
+  border: 0;
+  border-radius: min(6px, var(--radius-cap));
+  background: none;
+  color: var(--font-inactive-color);
+  cursor: pointer;
+  svg {
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:hover {
+    background: var(--tab-bg-color);
+    color: var(--font-color);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+  }
+}
+.calendarGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.calendarRow {
+  display: grid;
+  grid-template-columns: repeat(7, 2.3em);
+  > [role='gridcell'] {
+    display: flex;
+  }
+}
+.calendarWeekday {
+  padding: max(1px, calc(0.3em * var(--density))) 0;
+  color: var(--font-inactive-color);
+  font-size: 0.8em;
+  text-align: center;
+}
+.calendarDay {
+  width: 100%;
+  height: 2.3em;
+  padding: 0;
+  border: 0;
+  border-radius: min(6px, var(--radius-cap));
+  background: none;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  // Hover never covers a selected day: its fill and white text stay readable.
+  &:hover:not(:disabled):not([data-selected]) {
+    background: var(--tab-bg-color);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tint-color);
+    outline-offset: -2px;
+  }
+  &[data-outside] {
+    color: var(--font-inactive-color);
+    opacity: 0.55;
+  }
+  &[data-today] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  &[data-in-range] {
+    border-radius: 0;
+    background: color-mix(in srgb, var(--tint-color) 14%, transparent);
+  }
+  &[data-range-start] {
+    border-radius: min(6px, var(--radius-cap)) 0 0 min(6px, var(--radius-cap));
+  }
+  &[data-range-end] {
+    border-radius: 0 min(6px, var(--radius-cap)) min(6px, var(--radius-cap)) 0;
+  }
+  &[data-range-start][data-range-end] {
+    border-radius: min(6px, var(--radius-cap));
+  }
+  &[data-selected] {
+    background: var(--tint-color);
+    color: var(--on-tint);
+    opacity: 1;
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.3;
+    text-decoration: line-through;
+  }
+}
+
+// ---- DatePicker ------------------------------------------------------------------------------
+.datePickerPopover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  > .calendar {
+    box-shadow: var(--box-shadow);
+  }
+}
+
+// ---- Column reorder (Table, Excel, Grid) ------------------------------------
+// While a header is dragged, the header under the pointer gets data-drop and
+// draws a 2px accent line on the side the column will land. Only attributes
+// change during the drag; React renders once, on drop.
+.vTable .tableHeaderLabel[draggable='true'],
+.gridHeaderCell .gridHeaderLabel[draggable='true'],
+.vGridHeaderCell[draggable='true'] {
+  cursor: grab;
+}
+.ReactVirtualized__Table__headerColumn,
+.gridHeaderCell,
+.vGridHeaderCell {
+  &[data-dragging] {
+    opacity: 0.5;
+  }
+  &[data-drop='before'] {
+    box-shadow: inset 2px 0 0 var(--tint-color);
+  }
+  &[data-drop='after'] {
+    box-shadow: inset -2px 0 0 var(--tint-color);
+  }
+}

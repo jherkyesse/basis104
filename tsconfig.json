@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2021",
+    "lib": ["DOM", "DOM.Iterable", "ES2021"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "app": ["./src/app"],
+      "components": ["./src/components"],
+      "components/*": ["./src/components/*"],
+      "constants/*": ["./src/constants/*"],
+      "types": ["./src/types"],
+      "utils/*": ["./src/utils/*"]
+    }
+  },
+  "include": ["src"]
+}
