@@ -80,24 +80,27 @@ fs.writeFileSync(
 // ---- 3. Styles ---------------------------------------------------------------------
 const styles = path.join(root, 'src', 'constants', 'styles');
 const order = ['theme', 'size', 'common', 'grid', 'custom'];
+// Minified: the stylesheet is imported whole, and not every app's build
+// minifies CSS from node_modules. The Sass sources in lib/scss stay readable.
 const css = order
   .map((name) => {
     const { css: out } = sass.compile(path.join(styles, `${name}.scss`), {
       // The sources @use 'constants/styles/…' (a webpack alias of src/).
       loadPaths: [path.join(root, 'src'), styles],
+      style: 'compressed',
     });
-    return `/* ${name} */\n${out}`;
+    return out;
   })
-  .join('\n\n');
+  .join('\n');
 // react-virtualized's own rules (Table layout) come first, so ours win.
-const virtualized = fs.readFileSync(
-  path.join(root, 'node_modules', 'react-virtualized', 'styles.css'),
-  'utf8',
-);
-fs.writeFileSync(
-  path.join(lib, 'basis104.css'),
-  `/* react-virtualized */\n${virtualized}\n\n${css}\n`,
-);
+const virtualized = sass.compileString(
+  fs.readFileSync(
+    path.join(root, 'node_modules', 'react-virtualized', 'styles.css'),
+    'utf8',
+  ),
+  { syntax: 'css', style: 'compressed' },
+).css;
+fs.writeFileSync(path.join(lib, 'basis104.css'), `${virtualized}\n${css}\n`);
 
 fs.mkdirSync(path.join(lib, 'scss'));
 for (const file of fs.readdirSync(styles)) {

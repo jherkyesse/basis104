@@ -9,7 +9,7 @@ The docs are in English, 繁體中文 and 日本語.
 ## Principles
 
 - **Performance first.** Large data is virtualized, and pressing a button re-renders nothing. Changing the theme, size or density restyles the page through CSS without a React render.
-- **Native elements.** The library uses `<button>`, `<dialog>`, `<kbd>`, range inputs and the popover API, so focus, keyboard support and screen readers behave the way the browser intends.
+- **Native elements.** The library uses `<button>`, `<dialog>` (Modal, Drawer), `<details>`, `<kbd>`, range inputs and the popover API, so focus, keyboard support and screen readers behave the way the browser intends.
 - **States live in CSS.** Hover, selection and press feedback are style rules. Press feedback is a `transform: scale` and nothing else.
 - **No flashy animation.** Changes show in the next frame.
 - **Compact by default.** Density goes from spacious to tight. Every spacing is a `--space-N` token multiplied by `--density`.
@@ -19,7 +19,7 @@ The docs are in English, 繁體中文 and 日本語.
 
 | Group        | Components                                                                                                                      |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| General      | Button (with a loading state), ButtonGroup, SplitButton, Layout (Segment, Row, Container), Divider                              |
+| General      | Button (with a loading state), ButtonGroup, SplitButton, Layout (Segment, Row, Container), Divider, Tag (count, closable)       |
 | Form         | Input (addons, prefix/suffix, Kbd hints), Textarea, Checkbox, Radio, Switch, Dropdown, Slider, Calendar, DatePicker             |
 | Navigation   | TabBar, Menu, Breadcrumbs, Pagination, Accordion                                                                                |
 | Feedback     | Modal, Drawer, Notice, Message, Progress, Shimmer, Tooltip                                                                      |
@@ -46,10 +46,10 @@ Theme, colour scheme, size and density are attributes, so they can be set on the
 ## Installation
 
 ```bash
-npm install basis104
+npm install basis104   # or: pnpm add basis104 / yarn add basis104 / bun add basis104
 ```
 
-React 19 and react-dom 19 are peer dependencies. The package ships ES modules with TypeScript declarations.
+React 19 and react-dom 19 are peer dependencies. The package ships ES modules, one file per component so your bundler keeps only what you import, with TypeScript declarations and one minified stylesheet. The docs have an [Installation](https://basis104.vercel.app/#/installation) page that starts a new project with Vite.
 
 ## Usage
 
