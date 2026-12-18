@@ -12,6 +12,7 @@ import {
 } from 'react-icons/io5';
 import { Kbd, useLocale } from 'components';
 import CodeBlock from '../CodeBlock';
+import HeroStat from '../HeroStat';
 import oriannaImage from '../assets/orianna-thomson.webp';
 import { cardGrid } from '../cardGrid';
 import { translate } from '../localize';
@@ -77,10 +78,15 @@ function Highlights({ text }: { text: OverviewText }) {
           onClick={jump(highlightLinks[key])}
           className="docsHighlight"
         >
-          <span className="docsHighlightIcon" aria-hidden="true">
-            {highlightIcons[key]}
+          <span className="docsHighlightHead">
+            <span className="docsHighlightIcon" aria-hidden="true">
+              {highlightIcons[key]}
+            </span>
+            <span className="docsCardTitle">{text.highlights[key].title}</span>
+            <span className="docsHighlightArrow" aria-hidden="true">
+              →
+            </span>
           </span>
-          <span className="docsCardTitle">{text.highlights[key].title}</span>
           <span className="docsText">{text.highlights[key].text}</span>
         </a>
       ))}
@@ -110,12 +116,19 @@ function DomChart({ text, locale }: { text: OverviewText; locale: string }) {
   ];
   return (
     <div className="docsBench">
-      <div className="docsStat">
-        <span className="docsStatValue">
-          {Math.round(allCells / renderedCells)}×
-        </span>
-        <span className="docsStatLabel">{text.domChartText}</span>
-      </div>
+      <HeroStat
+        value={`${format(Math.round(allCells / renderedCells))}×`}
+        label={text.domHeadline}
+        from={{
+          name: text.domRows.all,
+          value: `${format(allCells)} ${text.domUnit}`,
+        }}
+        to={{
+          name: text.domRows.virtual,
+          value: `${format(renderedCells)} ${text.domUnit}`,
+        }}
+      />
+      <p className="docsText">{text.domChartText}</p>
       <div className="docsBenchResults" role="table">
         {rows.map((row) => (
           <div
@@ -145,6 +158,11 @@ function DomChart({ text, locale }: { text: OverviewText; locale: string }) {
       <p className="docsHint">{text.domNote}</p>
     </div>
   );
+}
+
+/** 0 → "01": the number of a point in its list. */
+function cardIndex(index: number) {
+  return String(index + 1).padStart(2, '0');
 }
 
 function VirtualFigure({ text }: { text: OverviewText }) {
@@ -195,8 +213,9 @@ function Virtualization({ text }: { text: OverviewText }) {
         className="docsCards docsCols"
         style={cardGrid(text.virtualConcepts.length)}
       >
-        {text.virtualConcepts.map(({ title, text: body }) => (
+        {text.virtualConcepts.map(({ title, text: body }, index) => (
           <div key={title} className="docsCard">
+            <span className="docsCardIndex">{cardIndex(index)}</span>
             <div className="docsCardTitle">{title}</div>
             <p className="docsText">{body}</p>
           </div>
@@ -255,8 +274,9 @@ gridRef.current?.scrollToRow(1200);`}
 function PointCards({ points }: { points: { title: string; text: string }[] }) {
   return (
     <div className="docsCards docsCols" style={cardGrid(points.length)}>
-      {points.map(({ title, text }) => (
+      {points.map(({ title, text }, index) => (
         <div key={title} className="docsCard">
+          <span className="docsCardIndex">{cardIndex(index)}</span>
           <div className="docsCardTitle">{title}</div>
           <p className="docsText">{text}</p>
         </div>

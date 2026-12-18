@@ -428,21 +428,46 @@ code {
 }
 
 // ---- Getting started -------------------------------------------------------------------
-.docsCards {
+// Points and highlights: one panel split by hairlines, like a spec sheet,
+// instead of a field of separate boxes. Each cell draws its right and bottom
+// line as a 1px shadow; the panel clips the ones on its outer edge, so a short
+// last row needs no filler cells.
+.docsCards,
+.docsHighlights {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
+  gap: 0;
   margin-bottom: 16px;
-}
-.docsCard {
-  padding: 18px;
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: 10px;
+  overflow: hidden;
   background: var(--segment-color);
+}
+.docsCard,
+.docsHighlight {
+  padding: 20px 22px 22px;
+  box-shadow:
+    1px 0 0 var(--border-color),
+    0 1px 0 var(--border-color);
+  .docsText {
+    margin: 0;
+  }
+}
+.docsCardIndex {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--tint-color);
+  font-size: fs(12);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
 }
 .docsCardTitle {
   margin-bottom: 6px;
-  font-weight: 600;
+  color: var(--font-color);
+  font-size: fs(15);
+  font-weight: 650;
+  line-height: 1.35;
 }
 .docsThemeGrid {
   display: grid;
@@ -807,6 +832,8 @@ code {
   border: 1px solid var(--border-color);
   border-radius: 8px;
   background: var(--segment-color);
+  // The headline band runs to the rounded edge.
+  overflow: hidden;
 }
 .docsBenchResults {
   display: flex;
@@ -1009,9 +1036,7 @@ code {
 
 // Eight highlights: two even rows of four, two columns on narrow screens.
 .docsHighlights {
-  display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
   @media (max-width: 1100px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1022,38 +1047,43 @@ code {
 .docsHighlight {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--segment-color);
+  gap: 8px;
   color: inherit;
   text-decoration: none;
-  .docsText {
-    margin: 0;
-  }
   &:hover {
-    border-color: var(--border-color-dark);
+    background: color-mix(in srgb, var(--tint-color) 4%, var(--segment-color));
+    .docsHighlightArrow {
+      opacity: 1;
+    }
   }
   &:focus-visible {
     outline: 2px solid var(--tint-color);
-    outline-offset: 2px;
+    outline-offset: -2px;
+  }
+}
+// Icon, title and an arrow that shows where the cell leads.
+.docsHighlightHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  .docsCardTitle {
+    flex: 1;
+    margin: 0;
   }
 }
 .docsHighlightIcon {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin-bottom: 6px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--tint-color) 12%, var(--segment-color));
+  flex: none;
   color: var(--tint-color);
   svg {
     width: 20px;
     height: 20px;
   }
+}
+.docsHighlightArrow {
+  flex: none;
+  color: var(--font-inactive-color);
+  opacity: 0;
 }
 .docsChartGrid {
   display: flex;
@@ -1063,25 +1093,89 @@ code {
 .docsChartCard > .docsExampleTitle {
   margin-top: 0;
 }
-// A hero number above a chart.
-.docsStat {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 12px;
+// The headline of a measurement (HeroStat): the multiple, large, and the two
+// numbers it comes from. Green, like basis104's own bar in the chart below.
+.docsHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 24px;
+  margin: -16px -16px 16px;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--green) 7%, var(--segment-color));
 }
-.docsStatValue {
-  flex: none;
-  color: var(--tint-color);
-  font-size: fs(34);
-  font-weight: 700;
-  line-height: 1.1;
+.docsHeroFigure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.docsHeroValue {
+  color: var(--green);
+  font-size: fs(56);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.docsStatLabel {
+.docsHeroLabel {
+  color: var(--font-color);
+  font-size: fs(15);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.docsHeroCompare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.docsHeroSide {
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--segment-color);
+  dt {
+    color: var(--font-inactive-color);
+    font-size: fs(12);
+    line-height: 1.4;
+  }
+  dd {
+    margin: 4px 0 0;
+    color: var(--font-inactive-color);
+    font-size: fs(20);
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+  &[data-ours] {
+    border-color: color-mix(in srgb, var(--green) 45%, var(--border-color));
+    dt {
+      color: var(--font-color);
+      font-weight: 600;
+    }
+    dd {
+      color: var(--green);
+      text-decoration: none;
+    }
+  }
+}
+.docsHeroArrow {
   color: var(--font-inactive-color);
-  font-size: fs(14);
-  line-height: 1.5;
+  font-size: fs(20);
+}
+@media (max-width: 760px) {
+  .docsHero {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 18px 16px;
+  }
+  .docsHeroValue {
+    font-size: fs(44);
+  }
 }
 .docsKeyTable td:first-child {
   width: 180px;

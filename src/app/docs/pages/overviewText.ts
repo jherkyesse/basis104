@@ -67,6 +67,8 @@ export interface OverviewText {
   densityText: string;
   densityPoints: { title: string; text: string }[];
   domChartText: string;
+  /** Under the DOM chart's multiple: what it measures. */
+  domHeadline: string;
   domRows: { all: string; virtual: string };
   domUnit: string;
   domNote: string;
@@ -215,6 +217,8 @@ const en: OverviewText = {
     },
   ],
   domChartTitle: 'Cells in the DOM: 100,000 rows × 10 columns',
+  domHeadline:
+    'fewer cells in the DOM than rendering every row, wherever you scroll',
   domChartText:
     'A grid 360px tall with 30px rows shows 12 rows; with 10 rows of overscan on each side and 2 extra columns, about 32 rows × 10 columns exist at any time, wherever you scroll.',
   domRows: {
@@ -594,6 +598,7 @@ const zhTW: OverviewText = {
     },
   ],
   domChartTitle: 'DOM 中的儲存格數：100,000 列 × 10 欄',
+  domHeadline: 'DOM 中的儲存格比全部渲染少這麼多倍，捲到哪裡都一樣',
   domChartText:
     '高 360px、列高 30px 的表格一次顯示 12 列；上下各多渲染 10 列、左右多 2 欄，無論捲到哪裡，同一時間大約只有 32 列 × 10 欄存在。',
   domRows: { all: '全部渲染', virtual: 'basis104 Grid（虛擬化）' },
@@ -966,6 +971,8 @@ const ja: OverviewText = {
     },
   ],
   domChartTitle: 'DOM 内のセル数：100,000 行 × 10 列',
+  domHeadline:
+    'すべての行を描画する場合と比べた DOM 内のセルの少なさ。どこまでスクロールしても同じです',
   domChartText:
     '高さ 360px・行の高さ 30px のグリッドは 12 行を表示します。上下 10 行のオーバースキャンと左右 2 列を加えても、どこまでスクロールしても同時に存在するのは約 32 行 × 10 列です。',
   domRows: { all: 'すべての行を描画', virtual: 'basis104 Grid（仮想化）' },

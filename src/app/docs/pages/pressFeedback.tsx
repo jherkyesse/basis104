@@ -8,6 +8,7 @@ import type {
 import { flushSync } from 'react-dom';
 import { Button, Shimmer, useLocale } from 'components';
 import type { Locale } from 'components';
+import HeroStat from '../HeroStat';
 import { benchTextsEn, overviewText } from './overviewText';
 import type { BenchTexts } from './overviewText';
 
@@ -233,12 +234,20 @@ export function BenchChart({
   return (
     <>
       {showHeadline && (
-        <div className="docsStat">
-          <span className="docsStatValue">
-            {ours > 0 ? texts.headline(formatRatio(results.react / ours)) : '–'}
-          </span>
-          <span className="docsStatLabel">{texts.headlineNote}</span>
-        </div>
+        <HeroStat
+          value={
+            ours > 0 ? texts.headline(formatRatio(results.react / ours)) : '–'
+          }
+          label={texts.headlineNote}
+          from={{
+            name: texts.names.react,
+            value: `${results.react.toFixed(3)} ms`,
+          }}
+          to={{
+            name: texts.names.transform,
+            value: `${ours.toFixed(3)} ms`,
+          }}
+        />
       )}
       <div className="docsBenchResults" role="table">
         {BENCH_ORDER.map((key) => {

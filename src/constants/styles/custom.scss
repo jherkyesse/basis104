@@ -699,6 +699,15 @@ $GRID_ROW_HEIGHT: var(--row-height);
         height: $GRID_ROW_HEIGHT;
         line-height: $GRID_ROW_HEIGHT;
       }
+      // A narrow column ends its title in an ellipsis, like Grid and Table,
+      // instead of letting the text run into the next cell.
+      & .gridHeaderLabel {
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
       & input {
         position: absolute;
         width: 100%;
@@ -712,6 +721,7 @@ $GRID_ROW_HEIGHT: var(--row-height);
         color: var(--tint-color);
         background: var(--segment-color);
         border-top: 1px solid var(--border-color-dark);
+        font: inherit;
       }
       & .gridHeaderCellOrderIcon {
         opacity: 0;
@@ -2602,5 +2612,22 @@ $GRID_ROW_HEIGHT: var(--row-height);
   }
   &[data-drop='after'] {
     box-shadow: inset -2px 0 0 var(--tint-color);
+  }
+}
+
+// ---- Column filters (Table, Excel, Grid) ------------------------------------
+// One look on every platform: a flat, square field that fills its cell. Safari
+// on iOS otherwise draws its own inset field with rounded corners and a shadow.
+.tableHeaderFilter,
+.gridHeaderCell > input,
+.vGridFilterCell input {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-clip: padding-box;
+  &::placeholder {
+    color: var(--font-inactive-color);
+    opacity: 0.7;
   }
 }
