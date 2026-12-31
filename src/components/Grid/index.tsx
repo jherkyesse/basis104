@@ -294,20 +294,6 @@ function Grid<T extends RowData = RowData>({
   function scrollToPosition(position: number) {
     setScrollRequest({ position });
   }
-  useLayoutEffect(() => {
-    if (!scrollRequest) return;
-    // MultiGrid keeps its own scroll state and ignores a reset scrollToRow, so
-    // scroll the body grid's DOM node; its scroll event syncs the other grids.
-    const body =
-      containerRef.current?.querySelector<HTMLElement>('.vGridBottomRight');
-    if (!body) return;
-    const top = scrollRequest.position * rowHeight;
-    if (top < body.scrollTop) {
-      body.scrollTop = top;
-    } else if (top + rowHeight > body.scrollTop + body.clientHeight) {
-      body.scrollTop = top + rowHeight - body.clientHeight;
-    }
-  }, [scrollRequest, rowHeight]);
 
   function activatePosition(position: number) {
     if (!viewCount) return;
@@ -486,6 +472,35 @@ function Grid<T extends RowData = RowData>({
   const fixedRowCount = filterable ? 2 : 1;
   const headerRowsHeight = headerHeight * fixedRowCount;
   const bodyRowCount = viewCount + Number(showLoaderRow);
+  // Read through a ref: more rows (infinite loading) or a filter must not run
+  // the effect again and pull the view back to the last requested row.
+  const bodyRowCountRef = useRef(bodyRowCount);
+  bodyRowCountRef.current = bodyRowCount;
+  useLayoutEffect(() => {
+    if (!scrollRequest) return;
+    // MultiGrid keeps its own scroll state and ignores a reset scrollToRow, so
+    // scroll the body grid's DOM node; its scroll event syncs the other grids.
+    const body =
+      containerRef.current?.querySelector<HTMLElement>('.vGridBottomRight');
+    if (!body) return;
+    // Past the browser's element-height limit react-virtualized scales the
+    // real scroll range down, so row offsets and scrollTop differ by a factor.
+    const { clientHeight, scrollHeight } = body;
+    const virtualHeight = bodyRowCountRef.current * rowHeight;
+    const scale =
+      virtualHeight > scrollHeight + 1 && virtualHeight > clientHeight
+        ? (scrollHeight - clientHeight) / (virtualHeight - clientHeight)
+        : 1;
+    const viewTop = body.scrollTop / scale;
+    const top = scrollRequest.position * rowHeight;
+    let next = viewTop;
+    if (top < viewTop) {
+      next = top;
+    } else if (top + rowHeight > viewTop + clientHeight) {
+      next = top + rowHeight - clientHeight;
+    }
+    if (next !== viewTop) body.scrollTop = next * scale;
+  }, [scrollRequest, rowHeight]);
   const totalColumnCount = leadingCount + resolvedColumns.length;
 
   function renderLeadingCell(
